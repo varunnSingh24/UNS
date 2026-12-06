@@ -6,12 +6,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { RangeCalendar } from "@/components/booking/RangeCalendar";
 import { useLenis } from "@/components/layout/SmoothScroll";
+import { useAvailability } from "@/components/layout/AvailabilityContext";
 import { useIntro } from "@/components/layout/IntroContext";
 import { useSearch, type LocationFilter } from "@/components/layout/SearchContext";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { isRangeAvailable } from "@/lib/availability";
 import { formatShort, nightsBetween } from "@/lib/dates";
 import { STUDIOS } from "@/lib/studios";
 
@@ -19,6 +19,7 @@ export function BookingBar() {
   const { search, setSearch, markSearched } = useSearch();
   const lenis = useLenis();
   const { introDone } = useIntro();
+  const { isRangeAvailable } = useAvailability();
   const [open, setOpen] = useState(false);
 
   const nights = search.checkIn && search.checkOut ? nightsBetween(search.checkIn, search.checkOut) : 0;

@@ -124,3 +124,27 @@ export async function sendConfirmationEmail(b: BookingNotice): Promise<{ status:
     return { status: "failed", detail: err instanceof Error ? err.message : "Unknown error", html };
   }
 }
+
+/**
+ * Internal alert to the operations inbox (BOOKINGS_NOTIFY_EMAIL). Best effort:
+ * failures are logged, never surfaced to the guest.
+ */
+export async function sendOpsEmail(subject: string, lines: string[]) {
+  const to = process.env.BOOKINGS_NOTIFY_EMAIL;
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!to || !apiKey) {
+    console.info(`[ops] ${subject}\n  ${lines.join("\n  ")}`);
+    return;
+  }
+  try {
+    const { error } = await new Resend(apiKey).emails.send({
+      from: process.env.EMAIL_FROM ?? "Urban Nova Stays <onboarding@resend.dev>",
+      to: to.split(",").map((s) => s.trim()),
+      subject,
+      text: lines.join("\n"),
+    });
+    if (error) throw new Error(error.message);
+  } catch (err) {
+    console.error("[ops] email failed", subject, err);
+  }
+}

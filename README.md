@@ -12,23 +12,31 @@ cp .env.example .env.local   # optional: everything works in test mode without k
 npm run dev                  # http://localhost:3000
 ```
 
-With no keys set, the whole booking flow still runs end to end. Payment is simulated, a real `UNS-2026-XXXX` reference is generated, and the confirmation screen lets you preview the exact email and WhatsApp message the guest would get. Both are also logged to the server console.
+In development the site runs in **demo mode**: simulated inventory, in-memory bookings and a test payment step. The full flow works end to end with no keys, and the confirmation screen previews the exact email and WhatsApp message the guest would get. Set `DATABASE_URL` locally to use a real database instead.
 
-## Going live
+## How booking works
 
-| Integration | Env vars | Notes |
-|---|---|---|
-| Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | The server creates the order, verifies the HMAC signature and re-checks the amount against Razorpay before confirming. Once keys are set, mock payments are rejected. |
-| Resend | `RESEND_API_KEY`, `EMAIL_FROM` | `EMAIL_FROM` must use a domain you have verified in Resend. The template is in `lib/notify/email.ts`. |
-| WhatsApp Cloud API | `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME` | Business-initiated messages need an **approved utility template**. Its variables are documented in `lib/notify/whatsapp.ts`. Without a template, the code sends free-form text, which only delivers inside a 24-hour customer window. |
-| Concierge | `NEXT_PUBLIC_CONCIERGE_WHATSAPP`, `NEXT_PUBLIC_CONCIERGE_EMAIL` | Used for every WhatsApp and email link on the site. |
+1. **Hold.** At "Pay", `/api/bookings/order` re-prices the stay on the server, opens a Razorpay order for exactly that amount, and holds the nights for 15 minutes.
+2. **Pay.** The guest pays in Razorpay Checkout (UPI, cards, net banking).
+3. **Confirm.** `/api/bookings/confirm` verifies the payment signature, issues a `UNS-YYYY-XXXX` reference, and sends the email and WhatsApp confirmations, plus an internal alert to `BOOKINGS_NOTIFY_EMAIL`.
+4. **Webhook backup.** `/api/webhooks/razorpay` runs the same confirmation if the guest's browser never comes back. Confirmation is idempotent, so guests are never messaged twice.
+5. **Double-booking is impossible.** A Postgres exclusion constraint rejects overlapping live bookings. If a payment lands after its hold expired and someone else took the nights, the guest is refunded automatically and you're alerted.
 
-## Before launch
+To block dates sold elsewhere (Airbnb, maintenance), insert a row into `blocked_dates`; there's an example in `db/schema.sql`.
 
-- **Inventory is simulated.** `lib/availability.ts` generates booked nights deterministically. Replace `isNightBooked` with a lookup against your PMS or channel manager, and persist bookings in `app/api/bookings/confirm/route.ts` (see the `TODO(production)`).
-- **Placeholder content:** testimonials, the 4.9 rating, rates, square footage, studio copy, house policies (72-hour free cancellation, rate match) and the concierge number. Search the code for `PLACEHOLDER`.
-- **GST:** `lib/pricing.ts` applies 5% to nights up to ₹7,500 and 18% above that. Confirm with your accountant.
-- **Photography:** Unsplash placeholders. Swap the URLs in `lib/studios.ts`, then run `npm run blur` to regenerate the blur-up placeholders.
+## Launch checklist
+
+- [ ] **Database:** create a Postgres database (Neon, Supabase or Vercel Postgres all work), set `DATABASE_URL`, and run `npm run db:migrate`.
+- [ ] **Razorpay:** set the live keys, enable automatic capture, add the webhook (`payment.captured`) and set `RAZORPAY_WEBHOOK_SECRET`. Razorpay reviews `/legal/*` and `/contact` during activation.
+- [ ] **Resend:** verify your sending domain, then set `RESEND_API_KEY`, `EMAIL_FROM` and `BOOKINGS_NOTIFY_EMAIL`.
+- [ ] **WhatsApp:** get the utility template approved, then set the `WHATSAPP_*` variables.
+- [ ] **Business details:** set `NEXT_PUBLIC_SITE_URL`, the concierge number and email, legal name, registered address and GSTIN.
+- [ ] **Legal review:** have a lawyer check `/legal/terms`, `/legal/privacy` and `/legal/cancellation`.
+- [ ] **Content:** replace the placeholder content (search the code for `PLACEHOLDER`): testimonials, rating, rates, studio copy and photography. After changing photos, run `npm run blur`.
+- [ ] **GST:** confirm the slabs in `lib/pricing.ts` with your accountant.
+- [ ] **Test run:** make one real booking on live keys, refund it from the Razorpay dashboard, and check that the email, WhatsApp and ops alert all arrived.
+
+In production, the site refuses to take bookings until both the database and Razorpay are configured. Guests are pointed to the WhatsApp concierge instead, so no booking is ever lost silently.
 
 ## Map
 
@@ -37,8 +45,13 @@ app/
   page.tsx                  Home: hero + quick booking, locations, collection, signature showcase, experience, trust
   studios/[slug]/page.tsx   Studio detail: gallery, lightbox, floor plan, live calendar, sticky booking card
   book/[slug]/page.tsx      Checkout: stay → guest details → payment → confirmation
-  api/bookings/order        Re-prices the stay on the server, opens a Razorpay (or mock) order
-  api/bookings/confirm      Verifies payment, issues the reference, sends email and WhatsApp in parallel
+  api/availability          Live occupied nights for every studio
+  api/bookings/order        Re-prices, holds the nights, opens a Razorpay (or test) order
+  api/bookings/confirm      Verifies payment, confirms once, sends email + WhatsApp + ops alert
+  api/webhooks/razorpay     Same confirmation, server-to-server
+  legal/*, contact          Terms, cancellation & refunds, privacy, contact
+db/schema.sql               Bookings + blocked dates, with the no-overlap constraint
+lib/store/                  Postgres store (production) and in-memory store (demo)
 lib/                        Studio data, pricing, availability, Zod schemas, notification senders
 components/motion/          ClipReveal, Parallax, LineReveal/FadeUp, Magnetic
 ```

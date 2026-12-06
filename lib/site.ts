@@ -8,6 +8,12 @@ export const SITE = {
   conciergeEmail: process.env.NEXT_PUBLIC_CONCIERGE_EMAIL ?? "concierge@urbannovastays.com",
   checkInTime: "2:00 PM",
   checkOutTime: "11:00 AM",
+  // Shown on invoices and legal pages. PLACEHOLDER until the env vars are set.
+  legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "Urban Nova Stays",
+  registeredAddress: process.env.NEXT_PUBLIC_REGISTERED_ADDRESS ?? "Pune, Maharashtra, India",
+  gstin: process.env.NEXT_PUBLIC_GSTIN ?? "",
+  policiesUpdated: "6 December 2026",
+  cancellationHours: 72,
 };
 
 export function whatsappLink(message: string) {

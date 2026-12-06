@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#0B0B0C"/>
+  <rect x="6.5" y="6.5" width="51" height="51" fill="none" stroke="#C8A97E" stroke-width="1"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" letter-spacing="1" fill="#F6F4F0">UN</text>
+</svg>

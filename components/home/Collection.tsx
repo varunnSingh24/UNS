@@ -2,9 +2,9 @@
 
 import { X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { useAvailability } from "@/components/layout/AvailabilityContext";
 import { useSearch, type LocationFilter } from "@/components/layout/SearchContext";
 import { FadeUp, LineReveal } from "@/components/motion/Reveal";
-import { isRangeAvailable } from "@/lib/availability";
 import { formatShort } from "@/lib/dates";
 import { STUDIOS, studiosByLocation } from "@/lib/studios";
 import { cn } from "@/lib/utils";
@@ -29,8 +29,9 @@ const RHYTHM = [
 
 export function Collection() {
   const { search, setSearch, searched } = useSearch();
+  const { ready, isRangeAvailable } = useAvailability();
   const filtered = STUDIOS.filter((s) => search.location === "all" || s.location === search.location);
-  const hasDates = searched && search.checkIn && search.checkOut;
+  const hasDates = ready && searched && search.checkIn && search.checkOut;
 
   function availability(slug: string, maxGuests: number): CardAvailability {
     if (!hasDates) return null;

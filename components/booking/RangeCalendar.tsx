@@ -3,7 +3,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useToday } from "@/hooks/use-today";
-import { BOOKING_WINDOW_DAYS, isNightBooked, MAX_NIGHTS, nextBookedNight } from "@/lib/availability";
+import { useAvailability } from "@/components/layout/AvailabilityContext";
+import { BOOKING_WINDOW_DAYS, MAX_NIGHTS } from "@/lib/availability";
 import { addDays, dayNumber } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +45,7 @@ export function RangeCalendar({
   className?: string;
 }) {
   const today = useToday();
+  const { ready, isNightBooked, nextBookedNight } = useAvailability();
   const [offset, setOffset] = useState(0);
   const [hover, setHover] = useState<string | null>(null);
 
@@ -57,9 +59,9 @@ export function RangeCalendar({
     if (!slug) return maxByLength;
     const blocked = nextBookedNight(slug, addDays(value.checkIn, 1), MAX_NIGHTS);
     return blocked && dayNumber(blocked) < dayNumber(maxByLength) ? blocked : maxByLength;
-  }, [value.checkIn, value.checkOut, slug]);
+  }, [value.checkIn, value.checkOut, slug, nextBookedNight]);
 
-  if (!today) {
+  if (!today || (slug && !ready)) {
     return <div className={cn("h-[340px] animate-pulse bg-alabaster/[0.03]", className)} aria-hidden />;
   }
 

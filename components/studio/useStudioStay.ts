@@ -2,13 +2,14 @@
 
 import { useMemo } from "react";
 import { useSearch } from "@/components/layout/SearchContext";
-import { isRangeAvailable } from "@/lib/availability";
+import { useAvailability } from "@/components/layout/AvailabilityContext";
 import { quoteStay } from "@/lib/pricing";
 import type { Studio } from "@/lib/studios";
 
 /** The guest's chosen stay for one studio, shared with the site-wide search. */
 export function useStudioStay(studio: Studio) {
   const { search, setSearch } = useSearch();
+  const { isRangeAvailable } = useAvailability();
   const { checkIn, checkOut } = search;
   const guests = Math.min(search.guests, studio.maxGuests);
   const complete = Boolean(checkIn && checkOut);

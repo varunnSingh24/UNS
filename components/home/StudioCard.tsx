@@ -23,7 +23,7 @@ export function StudioCard({
   const muted = availability === "reserved" || availability === "too-many-guests";
 
   return (
-    <Link href={`/studios/${studio.slug}`} className="group block focus-visible:outline-offset-8" aria-label={`${studio.name}, ${loc.name}. From ${formatINR(studio.rate)} per night.`}>
+    <Link href={`/studios/${studio.slug}`} data-cursor="View" className="group block focus-visible:outline-offset-8" aria-label={`${studio.name}, ${loc.name}. From ${formatINR(studio.rate)} per night.`}>
       <div
         className={cn(
           "relative overflow-hidden bg-obsidian-2",

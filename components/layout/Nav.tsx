@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Wordmark } from "./Wordmark";
@@ -85,6 +86,7 @@ export function Nav() {
             )}
           </div>
         </nav>
+        {scrolled && <ScrollProgress />}
       </header>
 
       <AnimatePresence>

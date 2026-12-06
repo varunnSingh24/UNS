@@ -44,13 +44,17 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       return;
     }
     const hash = window.location.hash;
-    if (hash && document.querySelector(hash)) {
-      requestAnimationFrame(() => lenis?.scrollTo(hash, { offset: -80, immediate: true }));
-    } else {
-      lenis?.scrollTo(0, { immediate: true });
-    }
-    const id = window.setTimeout(() => ScrollTrigger.refresh(), 120);
-    return () => window.clearTimeout(id);
+    const jump = window.setTimeout(() => {
+      const target = hash ? document.querySelector<HTMLElement>(hash) : null;
+      if (target) {
+        if (lenis) lenis.scrollTo(target, { offset: -80, immediate: true });
+        else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 80 });
+      } else {
+        lenis?.scrollTo(0, { immediate: true });
+      }
+      ScrollTrigger.refresh();
+    }, 30);
+    return () => window.clearTimeout(jump);
   }, [pathname, lenis]);
 
   return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;

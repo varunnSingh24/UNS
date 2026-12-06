@@ -1,6 +1,9 @@
 "use client";
 
 import { Toaster } from "sonner";
+import { CursorFollower } from "@/components/motion/CursorFollower";
+import { RouteTransition } from "@/components/motion/RouteTransition";
+import { AvailabilityProvider } from "./AvailabilityContext";
 import { IntroProvider } from "./IntroContext";
 import { SearchProvider } from "./SearchContext";
 import { SmoothScroll } from "./SmoothScroll";
@@ -9,8 +12,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <SmoothScroll>
       <IntroProvider>
+      <AvailabilityProvider>
       <SearchProvider>
         {children}
+        <RouteTransition />
+        <CursorFollower />
         <Toaster
           position="bottom-right"
           theme="dark"
@@ -23,6 +29,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           }}
         />
       </SearchProvider>
+      </AvailabilityProvider>
       </IntroProvider>
     </SmoothScroll>
   );

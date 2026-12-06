@@ -6,15 +6,16 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useAvailability } from "@/components/layout/AvailabilityContext";
 import { useSearch } from "@/components/layout/SearchContext";
 import { useLenis } from "@/components/layout/SmoothScroll";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { BlurImage } from "@/components/ui/blur-image";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { isRangeAvailable } from "@/lib/availability";
 import { guestDetailsSchema, type ConfirmResponse, type GuestDetailsInput } from "@/lib/booking-schema";
 import { formatLong, formatShort, isValidISODate } from "@/lib/dates";
+import { whatsappLink } from "@/lib/site";
 import { quoteStay } from "@/lib/pricing";
 import { LOCATIONS, type Studio } from "@/lib/studios";
 import { cn, formatINR } from "@/lib/utils";
@@ -61,6 +62,10 @@ export function Checkout({ studio }: { studio: Studio }) {
   const [busy, setBusy] = useState(false);
   const [mockOrder, setMockOrder] = useState<OrderResponse | null>(null);
   const [result, setResult] = useState<ConfirmResponse | null>(null);
+  const { isRangeAvailable, refresh: refreshAvailability } = useAvailability();
+  // The order (and 15-minute hold) opened by this checkout, if any.
+  const [held, setHeld] = useState<{ orderId: string; key: string } | null>(null);
+  const stayKey = `${range.checkIn}|${range.checkOut}|${guests}`;
 
   // No dates in the URL: fall back to the guest's last search on this tab.
   useEffect(() => {
@@ -97,7 +102,8 @@ export function Checkout({ studio }: { studio: Studio }) {
   }, [range, guests, setSearch]);
 
   const complete = Boolean(range.checkIn && range.checkOut);
-  const available = complete && isRangeAvailable(studio.slug, range.checkIn!, range.checkOut!);
+  // Our own hold shows up as occupied in live availability, so it counts as free for us.
+  const available = complete && (held?.key === stayKey || isRangeAvailable(studio.slug, range.checkIn!, range.checkOut!));
   const quote = useMemo(() => (available ? quoteStay(studio, range.checkIn!, range.checkOut!) : null), [available, studio, range]);
 
   function update<K extends keyof GuestDetailsInput>(key: K, value: GuestDetailsInput[K]) {
@@ -123,17 +129,18 @@ export function Checkout({ studio }: { studio: Studio }) {
   }
 
   async function confirm(payment: { provider: "razorpay" | "mock"; orderId: string; paymentId: string; signature?: string }) {
-    const details = validateGuest();
-    if (!details) return;
+    const details = guestDetailsSchema.parse(guest);
     const res = await fetch("/api/bookings/confirm", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ stay: { studioSlug: studio.slug, checkIn: range.checkIn, checkOut: range.checkOut, guests }, guest: details, payment }),
+      body: JSON.stringify(payment),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error ?? "We couldn't confirm your booking.");
     const booking = data as ConfirmResponse;
     setResult(booking);
+    setHeld(null);
+    refreshAvailability();
     window.scrollTo({ top: 0 });
 
     toast.success(`Booking confirmed · ${booking.reference}`, { description: `${booking.studioName}, ${formatShort(booking.checkIn)} – ${formatShort(booking.checkOut)}` });
@@ -159,10 +166,31 @@ export function Checkout({ studio }: { studio: Studio }) {
       const res = await fetch("/api/bookings/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studioSlug: studio.slug, checkIn: range.checkIn, checkOut: range.checkOut, guests }),
+        body: JSON.stringify({
+          stay: { studioSlug: studio.slug, checkIn: range.checkIn, checkOut: range.checkOut, guests },
+          guest: details,
+          releaseOrderId: held?.orderId,
+        }),
       });
       const order = await res.json();
-      if (!res.ok) throw new Error(order.error ?? "Could not start payment.");
+      if (!res.ok) {
+        if (res.status === 503) {
+          const note = `Hello, I'd like to book ${studio.name} from ${formatShort(range.checkIn!)} to ${formatShort(range.checkOut!)} for ${guests}.`;
+          toast.error("Online booking is unavailable right now", {
+            description: "Our concierge can reserve this stay for you on WhatsApp.",
+            action: { label: "WhatsApp", onClick: () => window.open(whatsappLink(note), "_blank", "noopener") },
+            duration: 12000,
+          });
+          return;
+        }
+        if (res.status === 409) {
+          setHeld(null);
+          refreshAvailability();
+          setStep(0);
+        }
+        throw new Error(order.error ?? "Could not start payment.");
+      }
+      setHeld({ orderId: order.orderId, key: stayKey });
 
       if (order.mode === "mock") {
         setMockOrder(order);
@@ -317,7 +345,9 @@ export function Checkout({ studio }: { studio: Studio }) {
                       <label className="flex cursor-pointer items-start gap-3 text-sm text-stone">
                         <input id="field-consent" type="checkbox" checked={Boolean(guest.consent)} onChange={(e) => update("consent", e.target.checked as true)} className="mt-0.5 size-4 shrink-0 accent-[#C8A97E]" aria-invalid={!!errors.consent} />
                         <span>
-                          I agree to the house policies: check-in from 2 PM with a valid photo ID, no parties or events, and free cancellation up to 72 hours before arrival.
+                          I agree to the{" "}
+                          <Link href="/legal/terms" target="_blank" className="text-champagne underline-offset-4 hover:underline">terms of stay</Link> and{" "}
+                          <Link href="/legal/cancellation" target="_blank" className="text-champagne underline-offset-4 hover:underline">cancellation policy</Link>: check-in from 2 PM with a valid photo ID, no parties, and free cancellation up to 72 hours before arrival.
                         </span>
                       </label>
                       {errors.consent && <p className="mt-2 text-xs text-danger">{errors.consent}</p>}

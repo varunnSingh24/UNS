@@ -16,7 +16,7 @@ export async function createOrder(amountPaise: number, receipt: string, notes: R
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Basic ${Buffer.from(`${KEY_ID}:${KEY_SECRET}`).toString("base64")}`,
+      Authorization: authHeader(),
     },
     body: JSON.stringify({ amount: amountPaise, currency: "INR", receipt, notes }),
     cache: "no-store",
@@ -37,10 +37,36 @@ export function verifySignature(orderId: string, paymentId: string, signature: s
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+function authHeader() {
+  return `Basic ${Buffer.from(`${KEY_ID}:${KEY_SECRET}`).toString("base64")}`;
+}
+
+/** Verifies the X-Razorpay-Signature header on webhook deliveries. */
+export function verifyWebhookSignature(rawBody: string, signature: string | null) {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!secret || !signature) return false;
+  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Full refund. Used when a payment lands on nights someone else has just confirmed. */
+export async function refundPayment(paymentId: string, notes: Record<string, string>) {
+  const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: authHeader() },
+    body: JSON.stringify({ speed: "normal", notes }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Razorpay refund failed (${res.status}): ${await res.text()}`);
+  return (await res.json()) as { id: string };
+}
+
 /** Pulls the order back from Razorpay so the paid amount can't be tampered with client-side. */
 export async function fetchOrderAmount(orderId: string) {
   const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}`, {
-    headers: { Authorization: `Basic ${Buffer.from(`${KEY_ID}:${KEY_SECRET}`).toString("base64")}` },
+    headers: { Authorization: authHeader() },
     cache: "no-store",
   });
   if (!res.ok) throw new Error("Could not verify the payment with Razorpay.");

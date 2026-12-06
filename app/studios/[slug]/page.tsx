@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { JsonLd } from "@/components/layout/JsonLd";
 import { StudioExperience } from "@/components/studio/StudioExperience";
+import { SITE } from "@/lib/site";
+import { studioStructuredData } from "@/lib/structured-data";
 import { getStudio, LOCATIONS, STUDIOS, studiosByLocation } from "@/lib/studios";
 
 export function generateStaticParams() {
@@ -15,6 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/studios/[slug]">)
   return {
     title: `${studio.name}, ${LOCATIONS[studio.location].name}`,
     description: `${studio.tagline} ${studio.sqft} sq ft, sleeps ${studio.maxGuests}. Book direct for the best rate and instant confirmation.`,
+    alternates: { canonical: `${SITE.url}/studios/${studio.slug}` },
     openGraph: { images: [{ url: `${studio.images[0].src}?w=1200&h=630&fit=crop&q=70` }] },
   };
 }
@@ -34,7 +38,12 @@ async function StudioContent({ params }: { params: PageProps<"/studios/[slug]">[
   const studio = getStudio(slug);
   if (!studio) notFound();
   const related = studiosByLocation(studio.location).filter((s) => s.slug !== studio.slug);
-  return <StudioExperience studio={studio} related={related} />;
+  return (
+    <>
+      <JsonLd data={studioStructuredData(studio)} />
+      <StudioExperience studio={studio} related={related} />
+    </>
+  );
 }
 
 function StudioSkeleton() {

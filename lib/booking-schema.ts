@@ -10,7 +10,8 @@ export const stayDetailsSchema = z.object({
   guests: z.coerce.number().int().min(1).max(6),
 });
 
-export const guestDetailsSchema = z.object({
+export const guestDetailsSchema = z
+  .object({
   fullName: z.string().trim().min(2, "Please enter your full name.").max(80),
   email: z.email("Please enter a valid email address."),
   countryCode: z.string().regex(/^\+\d{1,4}$/, "Choose a country code."),
@@ -20,27 +21,31 @@ export const guestDetailsSchema = z.object({
     .pipe(z.string().regex(/^\d{6,14}$/, "Enter a valid WhatsApp number.")),
   specialRequests: z.string().trim().max(500, "Keep requests under 500 characters.").optional().default(""),
   consent: z.literal(true, { error: "Please accept the house policies to continue." }),
-});
+  })
+  .refine((g) => g.countryCode !== "+91" || /^[6-9]\d{9}$/.test(g.whatsapp.replace(/^0/, "")), {
+    message: "Enter a 10-digit Indian mobile number.",
+    path: ["whatsapp"],
+  });
 
-export const orderRequestSchema = stayDetailsSchema;
-
-export const paymentSchema = z.object({
-  provider: z.enum(["razorpay", "mock"]),
-  orderId: z.string().min(1),
-  paymentId: z.string().min(1),
-  signature: z.string().optional(),
+export const orderRequestSchema = z.object({
+  stay: stayDetailsSchema,
+  guest: guestDetailsSchema,
+  /** A previous, unpaid order from this checkout to release before holding again. */
+  releaseOrderId: z.string().max(64).optional(),
 });
 
 export const confirmRequestSchema = z.object({
-  stay: stayDetailsSchema,
-  guest: guestDetailsSchema,
-  payment: paymentSchema,
+  provider: z.enum(["razorpay", "mock"]),
+  orderId: z.string().min(1).max(64),
+  paymentId: z.string().min(1).max(64),
+  signature: z.string().max(256).optional(),
 });
 
 export type StayDetails = z.infer<typeof stayDetailsSchema>;
 export type GuestDetailsInput = z.input<typeof guestDetailsSchema>;
 export type GuestDetails = z.infer<typeof guestDetailsSchema>;
 export type ConfirmRequest = z.infer<typeof confirmRequestSchema>;
+export type OrderRequest = z.infer<typeof orderRequestSchema>;
 
 export type NotificationStatus = "sent" | "mocked" | "failed";
 

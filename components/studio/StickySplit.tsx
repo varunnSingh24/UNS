@@ -69,6 +69,7 @@ export function StickySplit({
               <button
                 type="button"
                 onClick={() => onOpen(i)}
+                data-cursor="Expand"
                 className="absolute inset-0 z-10 cursor-zoom-in"
                 aria-label={`Open full-screen: ${img.caption}`}
               >

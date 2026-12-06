@@ -8,6 +8,7 @@ export type OrderResponse = {
   orderId: string;
   amount: number;
   currency: string;
+  holdMinutes: number;
   quote: Quote;
 };
 

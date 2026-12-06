@@ -54,6 +54,8 @@ export function DualLocation() {
               onMouseEnter={() => setActive(id)}
               onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(id)}
+              onClick={() => explore(id)}
+              data-cursor="Explore"
               transition={{ layout: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } }}
               className={cn(
                 "group relative h-[78vh] min-h-[540px] overflow-hidden md:h-auto",

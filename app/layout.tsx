@@ -29,6 +29,7 @@ export const metadata: Metadata = {
   },
   description:
     "Nine design-led studio residences across Lodha Belmondo and Vishal Nagar, Pune. Book direct for the best rate, instant confirmation and a concierge on WhatsApp.",
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "Urban Nova Stays",

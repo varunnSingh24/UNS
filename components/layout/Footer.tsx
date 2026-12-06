@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { SITE, whatsappLink } from "@/lib/site";
 import { LOCATIONS } from "@/lib/studios";
+import { FooterWordmark } from "./FooterWordmark";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { Wordmark } from "./Wordmark";
 
@@ -148,9 +149,23 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="container-luxe flex flex-col gap-4 border-t border-alabaster/10 py-8 text-xs text-ash sm:flex-row sm:items-center sm:justify-between">
-        <p>© 2026 Urban Nova Stays. All rights reserved.</p>
-        <p className="tracking-[0.2em] uppercase">Pune · Maharashtra · India</p>
+      <FooterWordmark />
+      <div className="container-luxe flex flex-col gap-4 border-t border-alabaster/10 py-8 text-xs text-ash md:flex-row md:items-center md:justify-between">
+        <p>© 2026 {SITE.legalName}. All rights reserved.</p>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          {[
+            ["Terms", "/legal/terms"],
+            ["Cancellation & refunds", "/legal/cancellation"],
+            ["Privacy", "/legal/privacy"],
+            ["Contact", "/contact"],
+          ].map(([label, href]) => (
+            <li key={href}>
+              <Link href={href} className="transition-colors hover:text-champagne">
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );
