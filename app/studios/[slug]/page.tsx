@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { StudioExperience } from "@/components/studio/StudioExperience";
+import { getStudio, LOCATIONS, STUDIOS, studiosByLocation } from "@/lib/studios";
+
+export function generateStaticParams() {
+  return STUDIOS.map((s) => ({ slug: s.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/studios/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const studio = getStudio(slug);
+  if (!studio) return {};
+  return {
+    title: `${studio.name}, ${LOCATIONS[studio.location].name}`,
+    description: `${studio.tagline} ${studio.sqft} sq ft, sleeps ${studio.maxGuests}. Book direct for the best rate and instant confirmation.`,
+    openGraph: { images: [{ url: `${studio.images[0].src}?w=1200&h=630&fit=crop&q=70` }] },
+  };
+}
+
+// The param read lives inside Suspense so every studio link shares one
+// prefetched App Shell and client navigations stay instant.
+export default function StudioPage({ params }: PageProps<"/studios/[slug]">) {
+  return (
+    <Suspense fallback={<StudioSkeleton />}>
+      <StudioContent params={params} />
+    </Suspense>
+  );
+}
+
+async function StudioContent({ params }: { params: PageProps<"/studios/[slug]">["params"] }) {
+  const { slug } = await params;
+  const studio = getStudio(slug);
+  if (!studio) notFound();
+  const related = studiosByLocation(studio.location).filter((s) => s.slug !== studio.slug);
+  return <StudioExperience studio={studio} related={related} />;
+}
+
+function StudioSkeleton() {
+  return (
+    <div className="relative h-[92svh] min-h-[620px] animate-pulse bg-obsidian-2" aria-busy="true" aria-label="Loading residence">
+      <div className="container-luxe flex h-full flex-col justify-end gap-5 pb-14">
+        <div className="h-4 w-40 bg-alabaster/5" />
+        <div className="h-20 w-2/3 bg-alabaster/5" />
+        <div className="h-6 w-1/2 bg-alabaster/5" />
+      </div>
+    </div>
+  );
+}
