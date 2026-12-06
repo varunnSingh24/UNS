@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="Urban Nova Stays, home" className={cn("group inline-flex shrink-0 items-baseline gap-2.5 whitespace-nowrap", className)}>
+    <Link href="/" aria-label="Urban Nova Stays, home" className={cn("group -my-3 inline-flex shrink-0 items-baseline gap-2.5 whitespace-nowrap py-3", className)}>
       <span className="font-serif text-[1.1rem] font-light uppercase leading-none tracking-[0.26em] sm:text-[1.35rem] sm:tracking-[0.34em] text-alabaster transition-colors duration-500 group-hover:text-champagne-soft">
         Urban Nova
       </span>

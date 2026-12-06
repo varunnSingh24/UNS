@@ -77,7 +77,7 @@ export function FloorPlan({ studio }: { studio: Studio }) {
                 type="button"
                 onClick={() => setActive(z.id)}
                 className={cn(
-                  "border px-3 py-1.5 text-[0.62rem] uppercase tracking-[0.2em] transition-colors",
+                  "border px-3.5 py-2.5 text-[0.62rem] uppercase tracking-[0.2em] transition-colors",
                   z.id === active ? "border-champagne bg-champagne text-obsidian" : "border-alabaster/15 text-stone hover:border-champagne hover:text-champagne"
                 )}
               >

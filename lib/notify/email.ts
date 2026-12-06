@@ -148,3 +148,42 @@ export async function sendOpsEmail(subject: string, lines: string[]) {
     console.error("[ops] email failed", subject, err);
   }
 }
+
+/** Tells the guest their stay was cancelled and what's being refunded. */
+export async function sendCancellationEmail(b: BookingNotice, refundAmount: number): Promise<NotificationStatus> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const first = esc(b.guestName.split(" ")[0]);
+  const refundLine =
+    refundAmount > 0
+      ? `A refund of <strong style="color:#C8A97E">${formatINR(refundAmount)}</strong> is on its way to your original payment method. Banks usually credit it within 5–7 business days.`
+      : `Under our cancellation policy this stay isn't eligible for a refund.`;
+  const html = `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#0B0B0C;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#121213;border:1px solid #232325">
+<tr><td style="padding:28px 40px;border-bottom:1px solid #232325"><span style="font-family:Georgia,serif;font-size:20px;letter-spacing:.32em;color:#F6F4F0;text-transform:uppercase">Urban Nova</span></td></tr>
+<tr><td style="padding:40px">
+<p style="margin:0 0 12px;font-size:11px;letter-spacing:.32em;color:#C8A97E;text-transform:uppercase">Reservation cancelled</p>
+<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:30px;color:#F6F4F0">${first}, your stay has been cancelled.</h1>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#b9b4ab">${esc(b.studioName)}, ${formatLong(b.checkIn)} to ${formatLong(b.checkOut)} · reference <span style="font-family:'Courier New',monospace;color:#C8A97E">${esc(b.reference)}</span>.</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#b9b4ab">${refundLine}</p>
+<p style="margin:0;font-size:15px;line-height:1.7;color:#b9b4ab">We'd love to host you another time. Reply to this email or message the concierge whenever you're ready.</p>
+</td></tr></table></td></tr></table></body></html>`;
+  if (!apiKey) {
+    console.info(`[email:mock] Would send cancellation ${b.reference} to ${b.email} (refund ${refundAmount})`);
+    return "mocked";
+  }
+  try {
+    const { error } = await new Resend(apiKey).emails.send({
+      from: process.env.EMAIL_FROM ?? "Urban Nova Stays <onboarding@resend.dev>",
+      to: [b.email],
+      replyTo: SITE.conciergeEmail,
+      subject: `Cancelled: ${b.studioName}, ${formatLong(b.checkIn)} · ${b.reference}`,
+      html,
+    });
+    if (error) throw new Error(error.message);
+    return "sent";
+  } catch (err) {
+    console.error("[email] cancellation failed", err);
+    return "failed";
+  }
+}

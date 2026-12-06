@@ -51,12 +51,12 @@ export function verifyWebhookSignature(rawBody: string, signature: string | null
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** Full refund. Used when a payment lands on nights someone else has just confirmed. */
-export async function refundPayment(paymentId: string, notes: Record<string, string>) {
+/** Refunds a captured payment: in full, or `amountPaise` for a partial refund. */
+export async function refundPayment(paymentId: string, notes: Record<string, string>, amountPaise?: number) {
   const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: authHeader() },
-    body: JSON.stringify({ speed: "normal", notes }),
+    body: JSON.stringify({ speed: "normal", notes, ...(amountPaise ? { amount: amountPaise } : {}) }),
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`Razorpay refund failed (${res.status}): ${await res.text()}`);

@@ -16,12 +16,12 @@ export function LegalPage({ title, eyebrow, children }: { title: string; eyebrow
   return (
     <article className="container-luxe pb-24 pt-36 md:pb-32 md:pt-44">
       <div className="grid gap-12 lg:grid-cols-12">
-        <aside className="lg:col-span-3">
+        <aside className="min-w-0 lg:col-span-3">
           <nav aria-label="Policies" className="lg:sticky lg:top-32">
             <ul className="flex flex-wrap gap-x-6 gap-y-3 lg:flex-col">
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="text-[0.68rem] uppercase tracking-[0.22em] text-stone transition-colors hover:text-champagne">
+                  <Link href={n.href} className="inline-block py-1.5 text-[0.68rem] uppercase tracking-[0.22em] text-stone transition-colors hover:text-champagne">
                     {n.label}
                   </Link>
                 </li>
@@ -29,7 +29,7 @@ export function LegalPage({ title, eyebrow, children }: { title: string; eyebrow
             </ul>
           </nav>
         </aside>
-        <div className="lg:col-span-8 lg:col-start-5">
+        <div className="min-w-0 break-words lg:col-span-8 lg:col-start-5">
           <p className="eyebrow mb-5">{eyebrow}</p>
           <h1 className="font-serif text-5xl font-light md:text-7xl">{title}</h1>
           <p className="mt-5 text-xs uppercase tracking-[0.2em] text-ash">Last updated {SITE.policiesUpdated}</p>

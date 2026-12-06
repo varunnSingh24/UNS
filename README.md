@@ -22,7 +22,16 @@ In development the site runs in **demo mode**: simulated inventory, in-memory bo
 4. **Webhook backup.** `/api/webhooks/razorpay` runs the same confirmation if the guest's browser never comes back. Confirmation is idempotent, so guests are never messaged twice.
 5. **Double-booking is impossible.** A Postgres exclusion constraint rejects overlapping live bookings. If a payment lands after its hold expired and someone else took the nights, the guest is refunded automatically and you're alerted.
 
-To block dates sold elsewhere (Airbnb, maintenance), insert a row into `blocked_dates`; there's an example in `db/schema.sql`.
+## Reservations desk (`/admin`)
+
+A password-protected dashboard for your team:
+
+- **Overview:** in-house tonight, occupancy for the next 30 nights, bookings and revenue this month, a five-week calendar across all nine studios, and today's arrivals and departures.
+- **Bookings:** search by reference, name, email or phone. Tabs for upcoming, paying now, past and cancelled.
+- **Booking detail:** guest details and stay timeline, with one-tap WhatsApp or email to the guest and a button to resend the confirmation. **Cancel & refund** suggests the amount owed under the cancellation policy (you can change it), issues the refund through Razorpay, reopens the nights on the website and emails the guest.
+- **Blocked dates:** close nights sold on Airbnb or kept for maintenance. You can't block nights a guest has already booked.
+
+Set `ADMIN_PASSWORD` to enable it in production. In development the password is `urbannova-demo`.
 
 ## Launch checklist
 
@@ -30,6 +39,7 @@ To block dates sold elsewhere (Airbnb, maintenance), insert a row into `blocked_
 - [ ] **Razorpay:** set the live keys, enable automatic capture, add the webhook (`payment.captured`) and set `RAZORPAY_WEBHOOK_SECRET`. Razorpay reviews `/legal/*` and `/contact` during activation.
 - [ ] **Resend:** verify your sending domain, then set `RESEND_API_KEY`, `EMAIL_FROM` and `BOOKINGS_NOTIFY_EMAIL`.
 - [ ] **WhatsApp:** get the utility template approved, then set the `WHATSAPP_*` variables.
+- [ ] **Admin:** set a long `ADMIN_PASSWORD`, sign in at `/admin`, and bookmark it.
 - [ ] **Business details:** set `NEXT_PUBLIC_SITE_URL`, the concierge number and email, legal name, registered address and GSTIN.
 - [ ] **Legal review:** have a lawyer check `/legal/terms`, `/legal/privacy` and `/legal/cancellation`.
 - [ ] **Content:** replace the placeholder content (search the code for `PLACEHOLDER`): testimonials, rating, rates, studio copy and photography. After changing photos, run `npm run blur`.
@@ -52,6 +62,8 @@ app/
   legal/*, contact          Terms, cancellation & refunds, privacy, contact
 db/schema.sql               Bookings + blocked dates, with the no-overlap constraint
 lib/store/                  Postgres store (production) and in-memory store (demo)
+app/admin/                  Reservations desk: overview, bookings, cancel & refund, blocked dates
+lib/admin/                  Admin session (signed cookie) and server actions
 lib/                        Studio data, pricing, availability, Zod schemas, notification senders
 components/motion/          ClipReveal, Parallax, LineReveal/FadeUp, Magnetic
 ```

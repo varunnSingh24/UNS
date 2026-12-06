@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-import { Footer } from "@/components/layout/Footer";
-import { Nav } from "@/components/layout/Nav";
 import { Providers } from "@/components/layout/Providers";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -53,6 +51,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             __html: `try{if(sessionStorage.getItem("uns:intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="seen"}catch(e){}`,
           }}
         />
+        {/* Without JavaScript the reveal animations never run, so show everything as designed-final. */}
+        <noscript>
+          <style>{`[style*="opacity: 0"],[style*="opacity:0"]{opacity:1!important}[style*="translateY"],[style*="translate("],[style*="clip-path"]{transform:none!important;clip-path:none!important}.bar-enter{opacity:1!important;transform:none!important}[data-intro-overlay]{display:none!important}`}</style>
+        </noscript>
       </head>
       <body className="grain min-h-dvh overflow-x-clip">
         <Providers>
@@ -62,9 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           >
             Skip to content
           </a>
-          <Nav />
-          <main id="main">{children}</main>
-          <Footer />
+          {children}
         </Providers>
       </body>
     </html>

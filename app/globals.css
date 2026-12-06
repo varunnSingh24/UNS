@@ -157,3 +157,29 @@ html.lenis body {
 html[data-intro="seen"] [data-intro-overlay] {
   display: none;
 }
+
+/* Hero booking bar: waits for the opening sequence, then rises into place. Pure CSS, so it
+   never depends on script timing and always settles at its resting position. */
+.bar-enter[data-ready="false"] {
+  opacity: 0;
+  transform: translateY(30px);
+}
+.bar-enter[data-ready="true"] {
+  animation: barIn 1.2s var(--ease-luxe) 1.05s backwards;
+}
+@keyframes barIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pageIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Pages with the sticky mobile "Book Now" bar keep the footer's last row clear of it. */
+@media (max-width: 767px) {
+  body:has([data-mobile-bar]) footer {
+    padding-bottom: 5.5rem;
+  }
+}

@@ -61,7 +61,7 @@ export function generateBookingReference(checkIn: string) {
   return `UNS-${checkIn.slice(0, 4)}-${code}`;
 }
 
-function toNotice(b: Booking): BookingNotice {
+export function toNotice(b: Booking): BookingNotice {
   const studio = getStudio(b.studioSlug)!;
   const loc = LOCATIONS[studio.location];
   return {

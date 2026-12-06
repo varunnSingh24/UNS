@@ -57,7 +57,7 @@ function Panel({ studio, active, index }: { studio: Studio; active: number; inde
               {formatINR(studio.rate)} <span className="text-sm text-ash">/ night</span>
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="outline" size="md">
               <Link href={`/studios/${studio.slug}`}>
                 Explore <ArrowRight strokeWidth={1.25} />

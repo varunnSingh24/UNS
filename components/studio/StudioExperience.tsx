@@ -23,7 +23,7 @@ import { useStudioStay } from "./useStudioStay";
 function MobileBookBar({ studio, onPickDates }: { studio: Studio; onPickDates: () => void }) {
   const stay = useStudioStay(studio);
   return (
-    <div className="glass fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-x-0 border-b-0 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+    <div data-mobile-bar className="glass fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-x-0 border-b-0 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
       <div className="min-w-0">
         {stay.quote ? (
           <>
@@ -81,7 +81,7 @@ export function StudioExperience({ studio, related }: { studio: Studio; related:
         </ClipReveal>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/10 to-obsidian" />
         <div className="container-luxe relative flex h-full flex-col justify-between pb-14 pt-28">
-          <Link href="/#collection" className="inline-flex w-fit items-center gap-3 text-[0.68rem] uppercase tracking-[0.24em] text-alabaster/80 transition-colors hover:text-champagne">
+          <Link href="/#collection" className="-my-2 inline-flex w-fit items-center gap-3 py-2 text-[0.68rem] uppercase tracking-[0.24em] text-alabaster/80 transition-colors hover:text-champagne">
             <ArrowLeft className="size-4" strokeWidth={1.25} /> All residences
           </Link>
           <div>

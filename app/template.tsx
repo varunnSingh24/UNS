@@ -1,21 +1,8 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
-
 /**
- * Page transition: each route fades in from a soft veil. Opacity only, on
- * purpose: a transform or filter here would break GSAP pinning and any
- * position:fixed descendant (the mobile booking bar).
+ * Page entrance: a soft CSS fade that starts at first paint, so the page is
+ * never blank while JavaScript loads. Opacity only, and `backwards` fill so no
+ * lingering stacking context is left behind once it finishes.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className="animate-[pageIn_0.9s_var(--ease-luxe)_backwards]">{children}</div>;
 }

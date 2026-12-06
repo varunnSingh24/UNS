@@ -28,6 +28,7 @@ export function RouteTransition() {
       if (!a || a.target === "_blank" || a.hasAttribute("download") || a.dataset.noTransition !== undefined) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
+      if (url.pathname.startsWith("/admin") || location.pathname.startsWith("/admin")) return; // the desk stays snappy
       if (url.pathname === location.pathname) return; // same page: let anchors scroll
 
       e.preventDefault();

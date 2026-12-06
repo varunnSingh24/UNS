@@ -1,7 +1,6 @@
 "use client";
 
 import { CalendarDays, ChevronDown, Minus, Plus, Search } from "lucide-react";
-import { motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { RangeCalendar } from "@/components/booking/RangeCalendar";
@@ -47,11 +46,9 @@ export function BookingBar() {
   const field = "group flex min-w-0 flex-col justify-center gap-1.5 px-5 py-3.5 text-left transition-colors hover:bg-alabaster/[0.04] lg:px-7";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-      transition={{ duration: 1.2, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
-      className="glass grid grid-cols-2 divide-alabaster/10 lg:grid-cols-[1.1fr_1.6fr_0.9fr_auto] lg:divide-x"
+    <div
+      data-ready={introDone ? "true" : "false"}
+      className="bar-enter glass grid grid-cols-2 divide-alabaster/10 lg:grid-cols-[1.1fr_1.6fr_0.9fr_auto] lg:divide-x"
       role="search"
       aria-label="Check availability"
     >
@@ -138,6 +135,6 @@ export function BookingBar() {
           </div>
         </DialogContent>
       </Dialog>
-    </motion.div>
+    </div>
   );
 }

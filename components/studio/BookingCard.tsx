@@ -34,12 +34,12 @@ export function BookingCard({ studio, onPickDates }: { studio: Studio; onPickDat
         </button>
         <div className="border-l border-alabaster/15 px-4 py-3">
           <span className="label">Guests</span>
-          <span className="mt-1 flex items-center gap-3 text-sm">
-            <button type="button" aria-label="Fewer guests" onClick={() => stay.setGuests(stay.guests - 1)} className="text-stone hover:text-champagne">
+          <span className="mt-1 flex items-center gap-1 text-sm">
+            <button type="button" aria-label="Fewer guests" onClick={() => stay.setGuests(stay.guests - 1)} className="-my-1.5 grid size-8 place-items-center text-stone hover:text-champagne">
               <Minus className="size-3" />
             </button>
             <span aria-live="polite">{stay.guests}</span>
-            <button type="button" aria-label="More guests" onClick={() => stay.setGuests(stay.guests + 1)} className="text-stone hover:text-champagne">
+            <button type="button" aria-label="More guests" onClick={() => stay.setGuests(stay.guests + 1)} className="-my-1.5 grid size-8 place-items-center text-stone hover:text-champagne">
               <Plus className="size-3" />
             </button>
           </span>

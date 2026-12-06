@@ -49,3 +49,10 @@ CREATE TABLE IF NOT EXISTS blocked_dates (
 );
 
 CREATE INDEX IF NOT EXISTS blocked_dates_idx ON blocked_dates (studio_slug, check_out);
+
+-- v2 · admin: cancellations and refunds
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_amount integer;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_id     text;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancelled_at  timestamptz;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancel_reason text;
+CREATE INDEX IF NOT EXISTS bookings_status_checkin_idx ON bookings (status, check_in);

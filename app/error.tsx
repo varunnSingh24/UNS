@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { Nav } from "@/components/layout/Nav";
 import { Button } from "@/components/ui/button";
 import { whatsappLink } from "@/lib/site";
 
@@ -11,6 +12,9 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   }, [error]);
 
   return (
+    <>
+    <Nav />
+    <main id="main">
     <section className="container-luxe flex min-h-[80svh] flex-col justify-center pt-24">
       <p className="eyebrow mb-6">A brief interruption</p>
       <h1 className="font-serif text-headline font-light">
@@ -35,5 +39,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
         </Button>
       </div>
     </section>
+    </main>
+    </>
   );
 }

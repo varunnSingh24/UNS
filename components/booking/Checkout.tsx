@@ -234,7 +234,7 @@ export function Checkout({ studio }: { studio: Studio }) {
     <div className="container-luxe pb-24 pt-28 md:pt-36">
       <Link
         href={`/studios/${studio.slug}`}
-        className="mb-10 inline-flex items-center gap-3 text-[0.68rem] uppercase tracking-[0.24em] text-stone transition-colors hover:text-champagne"
+        className="mb-8 inline-flex items-center gap-3 py-2 text-[0.68rem] uppercase tracking-[0.24em] text-stone transition-colors hover:text-champagne"
       >
         <ArrowLeft className="size-4" strokeWidth={1.25} /> Back to {studio.name}
       </Link>

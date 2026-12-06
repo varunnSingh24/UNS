@@ -20,8 +20,9 @@ export default function Contact() {
             </a>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <a href={`mailto:${SITE.conciergeEmail}`} className="!text-alabaster !no-underline">
-              <Mail strokeWidth={1.25} /> {SITE.conciergeEmail}
+            <a href={`mailto:${SITE.conciergeEmail}`} aria-label={`Email ${SITE.conciergeEmail}`} className="!text-alabaster !no-underline">
+              <Mail strokeWidth={1.25} /> <span className="sm:hidden">Email us</span>
+              <span className="hidden normal-case tracking-[0.08em] sm:inline">{SITE.conciergeEmail}</span>
             </a>
           </Button>
         </div>

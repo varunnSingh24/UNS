@@ -21,11 +21,27 @@ export type Booking = {
   paymentId: string | null;
   emailStatus: string | null;
   whatsappStatus: string | null;
+  createdAt: string;
+  confirmedAt: string | null;
+  cancelledAt: string | null;
+  refundAmount: number | null;
+  refundId: string | null;
+  cancelReason: string | null;
+};
+
+export type Block = { id: string; studioSlug: string; checkIn: string; checkOut: string; reason: string };
+
+export type BookingFilter = {
+  /** upcoming: confirmed, checking out today or later · past: confirmed, already left · cancelled · pending */
+  view: "upcoming" | "past" | "cancelled" | "pending" | "all";
+  q?: string;
+  limit?: number;
 };
 
 export type HoldInput = Omit<
   Booking,
-  "reference" | "status" | "paymentId" | "emailStatus" | "whatsappStatus" | "holdExpiresAt"
+  | "reference" | "status" | "paymentId" | "emailStatus" | "whatsappStatus" | "holdExpiresAt"
+  | "createdAt" | "confirmedAt" | "cancelledAt" | "refundAmount" | "refundId" | "cancelReason"
 > & { holdMinutes: number };
 
 /** Thrown when the nights are no longer free. */
@@ -51,4 +67,15 @@ export interface BookingStore {
   setNotifications(orderId: string, email: string, whatsapp: string): Promise<void>;
   /** Held + confirmed stays and owner blocks overlapping [from, to). */
   occupancy(from: string, to: string): Promise<Record<string, [string, string][]>>;
+
+  // ── Admin ──
+  list(filter: BookingFilter, today: string): Promise<Booking[]>;
+  /** Live bookings (held or confirmed) overlapping [from, to), for the occupancy calendar. */
+  liveBetween(from: string, to: string): Promise<Booking[]>;
+  /** Cancels a confirmed booking and frees its nights. */
+  cancel(orderId: string, info: { refundAmount: number; refundId: string | null; reason: string }): Promise<Booking>;
+  listBlocks(from: string): Promise<Block[]>;
+  /** Throws StayUnavailableError if a live booking overlaps. */
+  addBlock(block: Omit<Block, "id">): Promise<Block>;
+  deleteBlock(id: string): Promise<void>;
 }

@@ -74,7 +74,7 @@ export function Footer() {
     <footer className="relative border-t border-alabaster/10 bg-obsidian">
       {/* Concierge call-to-action */}
       <section id="concierge" className="container-luxe grid gap-14 py-24 md:py-32 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <p className="eyebrow mb-6">Concierge · Any hour</p>
           <h2 className="font-serif text-headline font-light">
             A real person,
@@ -92,13 +92,14 @@ export function Footer() {
               </a>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <a href={`mailto:${SITE.conciergeEmail}`}>
-                <Mail strokeWidth={1.25} /> {SITE.conciergeEmail}
+              <a href={`mailto:${SITE.conciergeEmail}`} aria-label={`Email ${SITE.conciergeEmail}`}>
+                <Mail strokeWidth={1.25} /> <span className="sm:hidden">Email us</span>
+                <span className="hidden normal-case tracking-[0.08em] sm:inline">{SITE.conciergeEmail}</span>
               </a>
             </Button>
           </div>
         </div>
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <div className="border border-alabaster/10 p-4">
             <PuneMap />
           </div>
@@ -131,7 +132,7 @@ export function Footer() {
             <ul className="space-y-3">
               {col.links.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="text-sm text-stone transition-colors hover:text-champagne">
+                  <Link href={l.href} className="inline-block py-1 text-sm text-stone transition-colors hover:text-champagne">
                     {l.label}
                   </Link>
                 </li>
@@ -160,7 +161,7 @@ export function Footer() {
             ["Contact", "/contact"],
           ].map(([label, href]) => (
             <li key={href}>
-              <Link href={href} className="transition-colors hover:text-champagne">
+              <Link href={href} className="inline-block py-1.5 transition-colors hover:text-champagne">
                 {label}
               </Link>
             </li>
