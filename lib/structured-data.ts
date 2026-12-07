@@ -26,7 +26,8 @@ function lodging(id: keyof typeof LOCATIONS) {
     url: SITE.url,
     image: `${loc.cover}?w=1200&q=70`,
     priceRange: priceRange(),
-    telephone: `+${SITE.conciergeWhatsApp}`,
+    // Only publish a phone number to search engines once a real one is configured.
+    ...(SITE.whatsappReady ? { telephone: `+${SITE.conciergeWhatsApp}` } : {}),
     email: SITE.conciergeEmail,
     checkinTime: "14:00",
     checkoutTime: "11:00",

@@ -26,7 +26,7 @@ export function renderWhatsAppText(b: BookingNotice) {
     `• Parking is reserved under your booking reference.`,
     `• Directions: ${b.mapsUrl}`,
     ``,
-    `Your concierge is on this number, any hour: ${formatPhoneForDisplay(SITE.conciergeWhatsApp)}`,
+    SITE.whatsappReady ? `Your concierge is on this number, any hour: ${formatPhoneForDisplay(SITE.conciergeWhatsApp)}` : "Reply to this message any time to reach your concierge.",
   ].join("\n");
 }
 
