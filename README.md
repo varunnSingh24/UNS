@@ -33,6 +33,17 @@ A password-protected dashboard for your team:
 
 Set `ADMIN_PASSWORD` to enable it in production. In development the password is `urbannova-demo`.
 
+## Reviews (real social proof)
+
+Reviews are always real. Nothing on the live site is invented, and no sample reviews exist outside local demo mode.
+
+- **How reviews arrive.** The day after check-out, a daily job (`/api/cron/review-requests`, scheduled in `vercel.json`) emails each guest a private link to `/review/<token>`. From **Admin → Reviews** you can also email an invitation yourself, or send the same link on WhatsApp with one tap.
+- **What guests see.** Reviews are tied to a paid, completed booking, so they carry a "Verified stay" badge. They publish immediately and unedited, and you can reply to each one in your own voice.
+- **Your existing reviews.** Add real Airbnb / Google / Booking.com reviews from **Admin → Reviews → Add a real review from elsewhere**. They're labelled with their source and never marked "verified".
+- **Where they show.** Homepage "Guest stories", the star rating on studio cards and pages, and `aggregateRating` in Google structured data. An overall rating appears only once there are 3 reviews. With none yet, the site says so honestly.
+- **Please don't** hide critical reviews just because they're critical: hide only abuse or spam.
+- **Meet your hosts.** Add your real team (name, role, photo, a note) to `lib/team.ts` and a "Your hosts" section appears. It stays hidden while the list is empty.
+
 ## Launch checklist
 
 - [ ] **Database:** create a Postgres database (Neon, Supabase or Vercel Postgres all work), set `DATABASE_URL`, and run `npm run db:migrate`.
@@ -40,6 +51,7 @@ Set `ADMIN_PASSWORD` to enable it in production. In development the password is 
 - [ ] **Resend:** verify your sending domain, then set `RESEND_API_KEY`, `EMAIL_FROM` and `BOOKINGS_NOTIFY_EMAIL`.
 - [ ] **WhatsApp:** get the utility template approved, then set the `WHATSAPP_*` variables.
 - [ ] **Admin:** set a long `ADMIN_PASSWORD`, sign in at `/admin`, and bookmark it.
+- [ ] **Reviews:** add `CRON_SECRET` (any long random string), optionally `NEXT_PUBLIC_GOOGLE_REVIEW_URL`, and add your real team to `lib/team.ts`.
 - [ ] **Business details:** set `NEXT_PUBLIC_SITE_URL`, the concierge number and email, legal name, registered address and GSTIN.
 - [ ] **Legal review:** have a lawyer check `/legal/terms`, `/legal/privacy` and `/legal/cancellation`.
 - [ ] **Content:** replace the placeholder content (search the code for `PLACEHOLDER`): testimonials, rating, rates, studio copy and photography. After changing photos, run `npm run blur`.

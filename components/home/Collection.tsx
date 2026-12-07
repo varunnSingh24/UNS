@@ -27,7 +27,7 @@ const RHYTHM = [
   { span: "md:col-span-7 md:pt-20", aspect: "landscape" as const },
 ];
 
-export function Collection() {
+export function Collection({ ratings = {} }: { ratings?: Record<string, { average: number; count: number }> }) {
   const { search, setSearch, searched } = useSearch();
   const { ready, isRangeAvailable } = useAvailability();
   const filtered = STUDIOS.filter((s) => search.location === "all" || s.location === search.location);
@@ -122,7 +122,7 @@ export function Collection() {
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 4) * 0.05 }}
                     className={r.span}
                   >
-                    <StudioCard studio={studio} aspect={r.aspect} availability={availability(studio.slug, studio.maxGuests)} />
+                    <StudioCard studio={studio} aspect={r.aspect} availability={availability(studio.slug, studio.maxGuests)} rating={ratings[studio.slug]} />
                   </motion.li>
                 );
               })}

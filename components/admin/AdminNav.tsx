@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, ExternalLink, LayoutDashboard, ListChecks, LogOut } from "lucide-react";
+import { CalendarRange, ExternalLink, LayoutDashboard, ListChecks, LogOut, Star } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/lib/admin/actions";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/bookings", label: "Bookings", icon: ListChecks },
+  { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/blocks", label: "Blocked dates", icon: CalendarRange },
 ];
 

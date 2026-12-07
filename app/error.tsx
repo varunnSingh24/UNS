@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { Nav } from "@/components/layout/Nav";
 import { Button } from "@/components/ui/button";
-import { whatsappLink } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
         </Button>
         <Button asChild size="lg" variant="outline">
           <a href={whatsappLink("Hello, the website had a problem. Could you help me book?")} target="_blank" rel="noopener noreferrer">
-            WhatsApp the concierge
+            {SITE.whatsappReady ? "WhatsApp the concierge" : "Email the concierge"}
           </a>
         </Button>
         <Button asChild size="lg" variant="ghost">

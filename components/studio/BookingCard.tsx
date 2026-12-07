@@ -1,12 +1,13 @@
 "use client";
 
-import { CalendarDays, Minus, Plus } from "lucide-react";
+import { CalendarDays, MessageCircle, Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { QuoteBreakdown } from "@/components/booking/QuoteBreakdown";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { Button } from "@/components/ui/button";
 import { formatShort } from "@/lib/dates";
 import type { Studio } from "@/lib/studios";
+import { whatsappLink } from "@/lib/site";
 import { formatINR } from "@/lib/utils";
 import { useStudioStay } from "./useStudioStay";
 
@@ -64,6 +65,14 @@ export function BookingCard({ studio, onPickDates }: { studio: Studio; onPickDat
         )}
       </Magnetic>
       <p className="mt-3 text-center text-[0.65rem] uppercase tracking-[0.18em] text-ash">Instant confirmation · No hidden fees</p>
+      <a
+        href={whatsappLink(`Hello, I have a question about ${studio.name}${stay.complete ? ` for ${formatShort(stay.checkIn!)} – ${formatShort(stay.checkOut!)}` : ""}.`)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 flex items-center justify-center gap-2 border-t border-alabaster/10 pt-4 text-xs text-stone transition-colors hover:text-champagne"
+      >
+        <MessageCircle className="size-3.5" strokeWidth={1.5} /> Questions about {studio.name}? Ask the concierge
+      </a>
     </div>
   );
 }

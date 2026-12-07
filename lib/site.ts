@@ -6,8 +6,12 @@ export const SITE = {
   url:
     process.env.NEXT_PUBLIC_SITE_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
-  // PLACEHOLDER — set NEXT_PUBLIC_CONCIERGE_WHATSAPP to the real concierge number (digits only, with country code).
+  // Set NEXT_PUBLIC_CONCIERGE_WHATSAPP to the real concierge number (digits only, with country code).
   conciergeWhatsApp: process.env.NEXT_PUBLIC_CONCIERGE_WHATSAPP ?? "910000000000",
+  /** False in production until a real number is set, so we never link to a placeholder number. */
+  whatsappReady: Boolean(process.env.NEXT_PUBLIC_CONCIERGE_WHATSAPP) || process.env.NODE_ENV !== "production",
+  /** Optional: your Google Business "write a review" link, offered to guests after they review us here. */
+  googleReviewUrl: process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL ?? "",
   // PLACEHOLDER — set NEXT_PUBLIC_CONCIERGE_EMAIL to the real concierge inbox.
   conciergeEmail: process.env.NEXT_PUBLIC_CONCIERGE_EMAIL ?? "concierge@urbannovastays.com",
   checkInTime: "2:00 PM",
@@ -20,8 +24,10 @@ export const SITE = {
   cancellationHours: 72,
 };
 
+/** Concierge contact link: WhatsApp when a real number is configured, otherwise a pre-filled email. */
 export function whatsappLink(message: string) {
-  return `https://wa.me/${SITE.conciergeWhatsApp}?text=${encodeURIComponent(message)}`;
+  if (SITE.whatsappReady) return `https://wa.me/${SITE.conciergeWhatsApp}?text=${encodeURIComponent(message)}`;
+  return `mailto:${SITE.conciergeEmail}?subject=${encodeURIComponent("Enquiry")}&body=${encodeURIComponent(message)}`;
 }
 
 export function formatPhoneForDisplay(digits: string) {

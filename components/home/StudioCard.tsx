@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, BedDouble, Maximize2, Users } from "lucide-react";
 import Link from "next/link";
+import { RatingBadge } from "@/components/reviews/RatingBadge";
 import { BlurImage } from "@/components/ui/blur-image";
 import { LOCATIONS, type Studio } from "@/lib/studios";
 import { cn, formatINR } from "@/lib/utils";
@@ -13,7 +14,9 @@ export function StudioCard({
   aspect = "portrait",
   availability = null,
   priority = false,
+  rating,
 }: {
+  rating?: { average: number; count: number };
   studio: Studio;
   aspect?: "portrait" | "landscape";
   availability?: CardAvailability;
@@ -81,7 +84,10 @@ export function StudioCard({
 
       <div className="mt-5 flex items-start justify-between gap-6">
         <div>
-          <p className="label mb-2">{studio.code}</p>
+          <p className="mb-2 flex items-center gap-3">
+            <span className="label">{studio.code}</span>
+            {rating && <RatingBadge average={rating.average} count={rating.count} />}
+          </p>
           <h3 className="font-serif text-3xl font-light leading-tight transition-colors duration-500 group-hover:text-champagne-soft md:text-[2.1rem]">
             {studio.name}
           </h3>

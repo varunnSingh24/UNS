@@ -58,7 +58,7 @@ export function renderConfirmationEmail(b: BookingNotice) {
     </td></tr>
     <tr><td style="padding:28px 40px 0">
       <a href="${esc(b.mapsUrl)}" style="display:inline-block;background:#C8A97E;color:#0B0B0C;text-decoration:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:14px 22px">Open in Google Maps</a>
-      <a href="${esc(concierge)}" style="display:inline-block;border:1px solid #3a3a3d;color:#F6F4F0;text-decoration:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:13px 22px;margin-left:8px">WhatsApp concierge</a>
+      <a href="${esc(concierge)}" style="display:inline-block;border:1px solid #3a3a3d;color:#F6F4F0;text-decoration:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:13px 22px;margin-left:8px">${SITE.whatsappReady ? "WhatsApp concierge" : "Email concierge"}</a>
       <p style="margin:14px 0 0;font-size:13px;color:#9b968e">${esc(b.address)}</p>
     </td></tr>
     <tr><td style="padding:36px 40px 0">
@@ -184,6 +184,43 @@ export async function sendCancellationEmail(b: BookingNotice, refundAmount: numb
     return "sent";
   } catch (err) {
     console.error("[email] cancellation failed", err);
+    return "failed";
+  }
+}
+
+/** Invites a guest to review their stay. Returns the delivery status. */
+export async function sendReviewRequestEmail(b: { guestName: string; guestEmail: string; studioName: string; checkIn: string; checkOut: string; reviewToken: string; reference: string | null }): Promise<NotificationStatus> {
+  const link = `${SITE.url}/review/${b.reviewToken}`;
+  const first = esc(b.guestName.split(" ")[0]);
+  const html = `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#0B0B0C;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#121213;border:1px solid #232325">
+<tr><td style="padding:28px 40px;border-bottom:1px solid #232325"><span style="font-family:Georgia,serif;font-size:20px;letter-spacing:.32em;color:#F6F4F0;text-transform:uppercase">Urban Nova</span></td></tr>
+<tr><td style="padding:40px">
+<p style="margin:0 0 12px;font-size:11px;letter-spacing:.32em;color:#C8A97E;text-transform:uppercase">How was your stay?</p>
+<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:30px;line-height:1.2;color:#F6F4F0">${first}, thank you for staying at ${esc(b.studioName)}.</h1>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:#b9b4ab">We hope it felt like home. If you have two minutes, we'd love to hear how it went, the good and anything we could do better. A real person on our team reads every review, and replies.</p>
+<p style="margin:28px 0"><a href="${esc(link)}" style="display:inline-block;background:#C8A97E;color:#0B0B0C;text-decoration:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:15px 26px">Share your stay</a></p>
+<p style="margin:0;font-size:13px;line-height:1.7;color:#8a857d">Your review is published with your first name and surname initial, and marked as a verified stay. This private link is only for you${b.reference ? ` (booking ${esc(b.reference)})` : ""}.</p>
+</td></tr></table></td></tr></table></body></html>`;
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.info(`[email:mock] Would send review request to ${b.guestEmail}: ${link}`);
+    return "mocked";
+  }
+  try {
+    const { error } = await new Resend(apiKey).emails.send({
+      from: process.env.EMAIL_FROM ?? "Urban Nova Stays <onboarding@resend.dev>",
+      to: [b.guestEmail],
+      replyTo: SITE.conciergeEmail,
+      subject: `How was ${b.studioName}?`,
+      html,
+      text: `Hi ${b.guestName.split(" ")[0]}, thank you for staying at ${b.studioName}. We'd love to hear how it went: ${link}`,
+    });
+    if (error) throw new Error(error.message);
+    return "sent";
+  } catch (err) {
+    console.error("[email] review request failed", err);
     return "failed";
   }
 }

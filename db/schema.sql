@@ -56,3 +56,36 @@ ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_id     text;
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancelled_at  timestamptz;
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancel_reason text;
 CREATE INDEX IF NOT EXISTS bookings_status_checkin_idx ON bookings (status, check_in);
+
+-- v3 · reviews: guests review completed stays through a private link
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS review_token        text;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS review_requested_at  timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_review_token_key ON bookings (review_token) WHERE review_token IS NOT NULL;
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- Bookings confirmed before reviews existed get a token too, so past guests can be invited.
+UPDATE bookings SET review_token = translate(encode(gen_random_bytes(18), 'base64'), '+/=', '-_')
+ WHERE status = 'confirmed' AND review_token IS NULL;
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id             bigserial PRIMARY KEY,
+  studio_slug    text        NOT NULL,
+  order_id       text        UNIQUE REFERENCES bookings (order_id),   -- one review per stay; NULL for imported reviews
+  guest_name     text        NOT NULL,
+  guest_city     text        NOT NULL DEFAULT '',
+  trip_type      text        CHECK (trip_type IN ('business', 'getaway', 'extended', 'celebration')),
+  rating         smallint    NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  title          text        NOT NULL DEFAULT '',
+  body           text        NOT NULL,
+  stay_month     text        NOT NULL,                                -- YYYY-MM
+  source         text        NOT NULL DEFAULT 'direct' CHECK (source IN ('direct', 'airbnb', 'google', 'booking', 'other')),
+  verified       boolean     NOT NULL DEFAULT false,                  -- true only when linked to a paid, completed booking
+  status         text        NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'hidden')),
+  featured       boolean     NOT NULL DEFAULT false,
+  host_reply     text,
+  host_reply_at  timestamptz,
+  created_at     timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS reviews_studio_idx ON reviews (studio_slug, created_at DESC) WHERE status = 'published';

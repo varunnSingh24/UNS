@@ -6,13 +6,15 @@ import { motion } from "motion/react";
 import { useLayoutEffect, useRef } from "react";
 import { useIntro } from "@/components/layout/IntroContext";
 import { LineReveal } from "@/components/motion/Reveal";
+import { Stars } from "@/components/reviews/Stars";
 import { BlurImage } from "@/components/ui/blur-image";
+import { roundRating } from "@/lib/review-format";
 import { HERO_IMAGE } from "@/lib/studios";
 import { BookingBar } from "./BookingBar";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function Hero() {
+export function Hero({ proof = null }: { proof?: { average: number; count: number } | null }) {
   const section = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLDivElement>(null);
@@ -86,6 +88,19 @@ export function Hero() {
         >
           Design-led studios at Lodha Belmondo and Vishal Nagar, with hotel-grade service and the privacy of your own address.
         </motion.p>
+        {proof && (
+          <motion.a
+            href="#stories"
+            className="mt-4 inline-flex items-center gap-2.5 text-xs text-alabaster/85 transition-colors hover:text-champagne"
+            initial={false}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 1 }}
+          >
+            <Stars value={proof.average} size={14} />
+            <span className="font-medium">{roundRating(proof.average)}</span>
+            <span className="text-ash">· {proof.count} guest reviews</span>
+          </motion.a>
+        )}
       </div>
 
       <div className="absolute inset-x-0 bottom-6 z-20 sm:bottom-8">

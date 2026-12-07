@@ -2,14 +2,15 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { BOOKING_WINDOW_DAYS } from "../availability";
 import { todayInIndia, toNotice } from "../booking-server";
 import { addDays, dayNumber, isValidISODate } from "../dates";
-import { sendCancellationEmail, sendConfirmationEmail, sendOpsEmail } from "../notify/email";
+import { sendCancellationEmail, sendConfirmationEmail, sendOpsEmail, sendReviewRequestEmail } from "../notify/email";
 import { sendWhatsAppConfirmation } from "../notify/whatsapp";
 import { razorpayEnabled, refundPayment } from "../payments/razorpay";
+import { publicName } from "../review-format";
 import { getStore, StayUnavailableError } from "../store";
 import { getStudio } from "../studios";
 import { formatINR } from "../utils";
@@ -147,4 +148,86 @@ export async function deleteBlock(form: FormData) {
   await requireAdmin();
   await getStore().deleteBlock(String(form.get("id") ?? ""));
   revalidatePath("/admin", "layout");
+}
+
+// ── Reviews ──────────────────────────────────────────────────────────────────
+
+function refreshReviews() {
+  updateTag("reviews"); // public pages pick the change up immediately
+  revalidatePath("/admin/reviews");
+}
+
+export async function setReviewVisibility(form: FormData) {
+  await requireAdmin();
+  const status = form.get("status") === "hidden" ? "hidden" : "published";
+  await getStore().setReviewStatus(String(form.get("id") ?? ""), status);
+  refreshReviews();
+}
+
+export async function toggleFeatured(form: FormData) {
+  await requireAdmin();
+  await getStore().setReviewFeatured(String(form.get("id") ?? ""), form.get("featured") === "true");
+  refreshReviews();
+}
+
+export async function replyToReview(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const reply = String(form.get("reply") ?? "").trim();
+  if (reply.length > 600) return { error: "Keep the reply under 600 characters." };
+  await getStore().setReviewReply(String(form.get("id") ?? ""), reply || null);
+  refreshReviews();
+  return { ok: true, message: reply ? "Reply published." : "Reply removed." };
+}
+
+const importSchema = z.object({
+  studioSlug: z.string().refine((s) => Boolean(getStudio(s)), "Choose a studio."),
+  guestName: z.string().trim().min(1, "Add the guest's name.").max(60),
+  city: z.string().trim().max(40).default(""),
+  rating: z.coerce.number().int().min(1, "Choose a rating.").max(5),
+  title: z.string().trim().max(80).default(""),
+  body: z.string().trim().min(10, "Paste the review text.").max(1500),
+  stayMonth: z.string().regex(/^\d{4}-\d{2}$/, "Choose the month of the stay."),
+  source: z.enum(["airbnb", "google", "booking", "other"]),
+  attest: z.literal("on", { error: "Please confirm this is a real review you may publish." }),
+});
+
+/** Adds a REAL review that was left elsewhere (Airbnb, Google…). Always labelled with its source, never "verified". */
+export async function importReview(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = importSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const r = parsed.data;
+  await getStore().createReview({
+    studioSlug: r.studioSlug,
+    orderId: null,
+    guestName: publicName(r.guestName),
+    guestCity: r.city,
+    tripType: null,
+    rating: r.rating,
+    title: r.title,
+    body: r.body,
+    stayMonth: r.stayMonth,
+    source: r.source,
+    verified: false,
+  });
+  refreshReviews();
+  return { ok: true, message: "Review added. It's labelled with its source, and shows on the site now." };
+}
+
+/** Emails a guest their personal review link, for a stay that has ended. */
+export async function requestReview(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const store = getStore();
+  const b = await store.get(String(form.get("orderId") ?? ""));
+  const studio = b && getStudio(b.studioSlug);
+  if (!b || !studio || b.status !== "confirmed" || !b.reviewToken) return { error: "This booking can't be reviewed." };
+  if (dayNumber(b.checkOut) >= dayNumber(todayInIndia())) return { error: "The stay hasn't ended yet." };
+  const status = await sendReviewRequestEmail({
+    guestName: b.guestName, guestEmail: b.guestEmail, studioName: studio.name,
+    checkIn: b.checkIn, checkOut: b.checkOut, reviewToken: b.reviewToken, reference: b.reference,
+  });
+  if (status === "failed") return { error: "The email couldn't be sent. Try the WhatsApp link instead." };
+  await store.markReviewRequested(b.orderId);
+  revalidatePath("/admin/reviews");
+  return { ok: true, message: status === "mocked" ? "Invitation prepared (test mode: no email key set)." : `Invitation emailed to ${b.guestEmail}.` };
 }

@@ -1,13 +1,25 @@
 import "server-only";
 import postgres from "postgres";
-import { StayUnavailableError, type Block, type Booking, type BookingStore, type HoldInput } from "./types";
+import {
+  ReviewExistsError,
+  StayUnavailableError,
+  type Block,
+  type Booking,
+  type BookingStore,
+  type HoldInput,
+  type Review,
+  type ReviewSummary,
+} from "./types";
 
 type Row = Record<string, unknown>;
 
 const COLUMNS = `order_id, reference, studio_slug, check_in::text AS check_in, check_out::text AS check_out, guests,
   guest_name, guest_email, guest_phone, special_requests, subtotal, gst, total, status,
   hold_expires_at, payment_provider, payment_id, email_status, whatsapp_status, created_at, confirmed_at,
-  cancelled_at, refund_amount, refund_id, cancel_reason`;
+  cancelled_at, refund_amount, refund_id, cancel_reason, review_token, review_requested_at`;
+
+const REVIEW_COLUMNS = `id, studio_slug, order_id, guest_name, guest_city, trip_type, rating, title, body, stay_month, source,
+  verified, status, featured, host_reply, host_reply_at, created_at`;
 
 const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
 
@@ -38,6 +50,30 @@ function toBooking(r: Row): Booking {
     refundAmount: (r.refund_amount as number) ?? null,
     refundId: (r.refund_id as string) ?? null,
     cancelReason: (r.cancel_reason as string) ?? null,
+    reviewToken: (r.review_token as string) ?? null,
+    reviewRequestedAt: iso(r.review_requested_at),
+  };
+}
+
+function toReview(r: Row): Review {
+  return {
+    id: String(r.id),
+    studioSlug: r.studio_slug as string,
+    orderId: (r.order_id as string) ?? null,
+    guestName: r.guest_name as string,
+    guestCity: r.guest_city as string,
+    tripType: (r.trip_type as Review["tripType"]) ?? null,
+    rating: Number(r.rating),
+    title: r.title as string,
+    body: r.body as string,
+    stayMonth: r.stay_month as string,
+    source: r.source as Review["source"],
+    verified: Boolean(r.verified),
+    status: r.status as Review["status"],
+    featured: Boolean(r.featured),
+    hostReply: (r.host_reply as string) ?? null,
+    hostReplyAt: iso(r.host_reply_at),
+    createdAt: iso(r.created_at)!,
   };
 }
 
@@ -107,7 +143,8 @@ export function createPostgresStore(url: string): BookingStore {
             if (booking.status === "refunded") throw new StayUnavailableError();
             // pending, expired or cancelled-by-retry: the guest paid, so try to claim the nights.
             const [row] = await tx.unsafe(
-              `UPDATE bookings SET status = 'confirmed', reference = $2, payment_id = $3, confirmed_at = now()
+              `UPDATE bookings SET status = 'confirmed', reference = $2, payment_id = $3, confirmed_at = now(),
+                 review_token = COALESCE(review_token, translate(encode(gen_random_bytes(18), 'base64'), '+/=', '-_'))
                WHERE order_id = $1 RETURNING ${COLUMNS}`,
               [orderId, payment.reference(), payment.paymentId]
             );
@@ -208,6 +245,92 @@ export function createPostgresStore(url: string): BookingStore {
 
     async deleteBlock(id) {
       await sql`DELETE FROM blocked_dates WHERE id = ${Number(id)}`;
+    },
+
+    // ── Reviews ──
+    async getByReviewToken(token) {
+      if (!/^[\w-]{16,64}$/.test(token)) return null;
+      const [row] = await sql.unsafe(`SELECT ${COLUMNS} FROM bookings WHERE review_token = $1 AND status = 'confirmed'`, [token]);
+      return row ? toBooking(row) : null;
+    },
+
+    async createReview(r) {
+      try {
+        const [row] = await sql.unsafe(
+          `INSERT INTO reviews (studio_slug, order_id, guest_name, guest_city, trip_type, rating, title, body, stay_month, source, verified)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING ${REVIEW_COLUMNS}`,
+          [r.studioSlug, r.orderId, r.guestName, r.guestCity, r.tripType, r.rating, r.title, r.body, r.stayMonth, r.source, r.verified]
+        );
+        return toReview(row);
+      } catch (e) {
+        if (isUniqueViolation(e)) throw new ReviewExistsError();
+        throw e;
+      }
+    },
+
+    async getReviewByOrder(orderId) {
+      const [row] = await sql.unsafe(`SELECT ${REVIEW_COLUMNS} FROM reviews WHERE order_id = $1`, [orderId]);
+      return row ? toReview(row) : null;
+    },
+
+    async listReviews({ studioSlug, limit = 50, includeHidden = false, featuredFirst = false }) {
+      const args: unknown[] = [];
+      const where: string[] = [];
+      if (!includeHidden) where.push(`status = 'published'`);
+      if (studioSlug) where.push(`studio_slug = $${args.push(studioSlug)}`);
+      const order = featuredFirst ? "featured DESC, created_at DESC" : "created_at DESC";
+      const rows = await sql.unsafe(
+        `SELECT ${REVIEW_COLUMNS} FROM reviews ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY ${order} LIMIT ${Math.min(limit, 500)}`,
+        args as never[]
+      );
+      return rows.map(toReview);
+    },
+
+    async reviewSummary(studioSlug) {
+      const rows = studioSlug
+        ? await sql`SELECT rating, count(*)::int AS n, max(created_at) AS latest FROM reviews WHERE status = 'published' AND studio_slug = ${studioSlug} GROUP BY rating`
+        : await sql`SELECT rating, count(*)::int AS n, max(created_at) AS latest FROM reviews WHERE status = 'published' GROUP BY rating`;
+      const distribution: ReviewSummary["distribution"] = [0, 0, 0, 0, 0];
+      let latest: Date | null = null;
+      for (const r of rows) {
+        distribution[Number(r.rating) - 1] = r.n as number;
+        const d = new Date(r.latest as string);
+        if (!latest || d > latest) latest = d;
+      }
+      const count = distribution.reduce((a, b) => a + b, 0);
+      const average = count ? distribution.reduce((s, n, i) => s + n * (i + 1), 0) / count : 0;
+      return { count, average, distribution, latestAt: latest ? latest.toISOString() : null };
+    },
+
+    async setReviewStatus(id, status) {
+      await sql`UPDATE reviews SET status = ${status} WHERE id = ${Number(id)}`;
+    },
+    async setReviewFeatured(id, featured) {
+      await sql`UPDATE reviews SET featured = ${featured} WHERE id = ${Number(id)}`;
+    },
+    async setReviewReply(id, reply) {
+      await sql`UPDATE reviews SET host_reply = ${reply}, host_reply_at = ${reply ? sql`now()` : null} WHERE id = ${Number(id)}`;
+    },
+
+    async dueReviewRequests(today, windowDays) {
+      const rows = await sql.unsafe(
+        `SELECT ${COLUMNS} FROM bookings b
+          WHERE status = 'confirmed' AND review_requested_at IS NULL AND review_token IS NOT NULL
+            AND check_out < $1::date AND check_out >= ($1::date - $2::int)
+            AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.order_id = b.order_id)
+          ORDER BY check_out LIMIT 100`,
+        [today, windowDays]
+      );
+      return rows.map(toBooking);
+    },
+    async markReviewRequested(orderId) {
+      await sql`UPDATE bookings SET review_requested_at = now() WHERE order_id = ${orderId}`;
+    },
+
+    async hostedStats(today) {
+      const [r] = await sql`SELECT count(*)::int AS stays, coalesce(sum(check_out - check_in), 0)::int AS nights
+                              FROM bookings WHERE status = 'confirmed' AND check_out < ${today}::date`;
+      return { stays: r.stays as number, nights: r.nights as number };
     },
   };
 }

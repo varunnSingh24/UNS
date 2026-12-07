@@ -1,6 +1,15 @@
 import "server-only";
 import { dayNumber } from "../dates";
-import { StayUnavailableError, type Block, type Booking, type BookingStore } from "./types";
+import { randomBytes } from "node:crypto";
+import {
+  ReviewExistsError,
+  StayUnavailableError,
+  type Block,
+  type Booking,
+  type BookingStore,
+  type Review,
+  type ReviewSummary,
+} from "./types";
 
 const overlaps = (a: Booking, checkIn: string, checkOut: string) =>
   dayNumber(a.checkIn) < dayNumber(checkOut) && dayNumber(a.checkOut) > dayNumber(checkIn);
@@ -8,12 +17,34 @@ const overlaps = (a: Booking, checkIn: string, checkOut: string) =>
 const isLive = (b: Booking) =>
   b.status === "confirmed" || (b.status === "pending" && Date.parse(b.holdExpiresAt) > Date.now());
 
+const demo = (id: number, studioSlug: string, guestName: string, guestCity: string, tripType: Review["tripType"], rating: number, title: string, body: string, stayMonth: string, extra: Partial<Review> = {}): Review => ({
+  id: `demo-${id}`, studioSlug, orderId: null, guestName, guestCity, tripType, rating, title, body, stayMonth,
+  source: "demo", verified: false, status: "published", featured: false, hostReply: null, hostReplyAt: null,
+  createdAt: new Date(Date.now() - id * 3 * 86_400_000).toISOString(), ...extra,
+});
+
+/**
+ * Preview-only sample reviews so the design can be seen in demo mode. They are labelled
+ * "demo" and are never created outside the in-memory store, which production never uses.
+ */
+const DEMO_REVIEWS: Review[] = [
+  demo(1, "the-horizon-loft", "Sample guest A.", "Mumbai", "getaway", 5, "Sunsets from the loft", "Sample text for the design preview. A paragraph like this will be a real guest's own words about their stay, shown exactly as written.", "2026-11", { featured: true, hostReply: "Sample host reply. Your real replies appear here, in your own voice.", hostReplyAt: new Date().toISOString() }),
+  demo(2, "nova-apex-01", "Sample guest B.", "Bengaluru", "business", 5, "Quiet, fast Wi-Fi, a proper desk", "Sample text for the design preview. Reviews come only from guests who completed a stay, and are published unedited.", "2026-11", { featured: true }),
+  demo(3, "the-fairway-suite", "Sample guest C.", "Pune", "celebration", 4, "A weekend that felt like a resort", "Sample text for the design preview. Guests can describe what they loved, and what could be better.", "2026-10"),
+  demo(4, "nova-apex-04", "Sample guest D.", "Hyderabad", "extended", 5, "Six weeks, felt like home", "Sample text for the design preview. Long stays, weekend breaks and business trips all show up here.", "2026-10", { hostReply: "Sample host reply for the design preview." , hostReplyAt: new Date().toISOString() }),
+  demo(5, "the-pavilion-studio", "Sample guest E.", "Delhi", "getaway", 5, "Spa a few steps away", "Sample text for the design preview.", "2026-09"),
+  demo(6, "nova-apex-06", "Sample guest F.", "Mumbai", "business", 4, "The terrace made the trip", "Sample text for the design preview.", "2026-09"),
+];
+
 /** Demo-mode store. Lives in process memory (survives hot reload, not restarts). */
 export function createMemoryStore(): BookingStore {
   const g = globalThis as unknown as { __unsBookings?: Map<string, Booking> };
   const db = (g.__unsBookings ??= new Map());
   const gb = globalThis as unknown as { __unsBlocks?: Map<string, Block> };
   const blocks = (gb.__unsBlocks ??= new Map());
+  const gr = globalThis as unknown as { __unsReviews?: Map<string, Review> };
+  const reviews = (gr.__unsReviews ??= new Map(DEMO_REVIEWS.map((r) => [r.id, r])));
+  const newToken = () => randomBytes(18).toString("base64url");
   const blockClash = (slug: string, checkIn: string, checkOut: string) =>
     [...blocks.values()].some(
       (k) => k.studioSlug === slug && dayNumber(k.checkIn) < dayNumber(checkOut) && dayNumber(k.checkOut) > dayNumber(checkIn)
@@ -40,6 +71,8 @@ export function createMemoryStore(): BookingStore {
         refundAmount: null,
         refundId: null,
         cancelReason: null,
+        reviewToken: null,
+        reviewRequestedAt: null,
       };
       db.set(input.orderId, booking);
       return booking;
@@ -63,7 +96,7 @@ export function createMemoryStore(): BookingStore {
       const taken = new Set([...db.values()].map((o) => o.reference));
       let reference = payment.reference();
       while (taken.has(reference)) reference = payment.reference();
-      Object.assign(b, { status: "confirmed", reference, paymentId: payment.paymentId, confirmedAt: new Date().toISOString() });
+      Object.assign(b, { status: "confirmed", reference, paymentId: payment.paymentId, confirmedAt: new Date().toISOString(), reviewToken: b.reviewToken ?? newToken() });
       return { booking: b, newly: true };
     },
     async markRefunded(orderId, paymentId) {
@@ -136,6 +169,61 @@ export function createMemoryStore(): BookingStore {
 
     async deleteBlock(id) {
       blocks.delete(id);
+    },
+
+    // ── Reviews ──
+    async getByReviewToken(token) {
+      return [...db.values()].find((b) => b.reviewToken === token && b.status === "confirmed") ?? null;
+    },
+    async createReview(input) {
+      if (input.orderId && [...reviews.values()].some((r) => r.orderId === input.orderId)) throw new ReviewExistsError();
+      const review: Review = { ...input, id: `r-${Date.now()}-${Math.floor(Math.random() * 1e4)}`, status: "published", featured: false, hostReply: null, hostReplyAt: null, createdAt: new Date().toISOString() };
+      reviews.set(review.id, review);
+      return review;
+    },
+    async getReviewByOrder(orderId) {
+      return [...reviews.values()].find((r) => r.orderId === orderId) ?? null;
+    },
+    async listReviews({ studioSlug, limit = 50, includeHidden = false, featuredFirst = false }) {
+      return [...reviews.values()]
+        .filter((r) => (includeHidden || r.status === "published") && (!studioSlug || r.studioSlug === studioSlug))
+        .sort((a, b) => (featuredFirst ? Number(b.featured) - Number(a.featured) : 0) || Date.parse(b.createdAt) - Date.parse(a.createdAt))
+        .slice(0, limit);
+    },
+    async reviewSummary(studioSlug) {
+      const rows = [...reviews.values()].filter((r) => r.status === "published" && (!studioSlug || r.studioSlug === studioSlug));
+      const distribution: ReviewSummary["distribution"] = [0, 0, 0, 0, 0];
+      for (const r of rows) distribution[r.rating - 1]++;
+      const count = rows.length;
+      const average = count ? rows.reduce((s, r) => s + r.rating, 0) / count : 0;
+      const latestAt = rows.length ? rows.map((r) => r.createdAt).sort().at(-1)! : null;
+      return { count, average, distribution, latestAt };
+    },
+    async setReviewStatus(id, status) {
+      const r = reviews.get(id);
+      if (r) r.status = status;
+    },
+    async setReviewFeatured(id, featured) {
+      const r = reviews.get(id);
+      if (r) r.featured = featured;
+    },
+    async setReviewReply(id, reply) {
+      const r = reviews.get(id);
+      if (r) Object.assign(r, { hostReply: reply, hostReplyAt: reply ? new Date().toISOString() : null });
+    },
+    async dueReviewRequests(today, windowDays) {
+      const t = dayNumber(today);
+      return [...db.values()].filter(
+        (b) => b.status === "confirmed" && !b.reviewRequestedAt && b.reviewToken && dayNumber(b.checkOut) < t && dayNumber(b.checkOut) >= t - windowDays && ![...reviews.values()].some((r) => r.orderId === b.orderId)
+      );
+    },
+    async markReviewRequested(orderId) {
+      const b = db.get(orderId);
+      if (b) b.reviewRequestedAt = new Date().toISOString();
+    },
+    async hostedStats(today) {
+      const done = [...db.values()].filter((b) => b.status === "confirmed" && dayNumber(b.checkOut) < dayNumber(today));
+      return { stays: done.length, nights: done.reduce((s, b) => s + (dayNumber(b.checkOut) - dayNumber(b.checkIn)), 0) };
     },
   };
 }

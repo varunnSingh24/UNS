@@ -88,7 +88,7 @@ export function Footer() {
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
               <a href={whatsappLink("Hello Urban Nova concierge, I'd like help planning a stay.")} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon /> Chat on WhatsApp
+                {SITE.whatsappReady ? <WhatsAppIcon /> : <Mail strokeWidth={1.25} />} {SITE.whatsappReady ? "Chat on WhatsApp" : "Message the concierge"}
               </a>
             </Button>
             <Button asChild size="lg" variant="outline">

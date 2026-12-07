@@ -16,7 +16,7 @@ export default function Contact() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg">
             <a href={whatsappLink("Hello Urban Nova concierge.")} target="_blank" rel="noopener noreferrer" className="!text-obsidian !no-underline">
-              <WhatsAppIcon /> {formatPhoneForDisplay(SITE.conciergeWhatsApp)}
+              {SITE.whatsappReady ? <><WhatsAppIcon /> {formatPhoneForDisplay(SITE.conciergeWhatsApp)}</> : <><Mail strokeWidth={1.25} /> Message the concierge</>}
             </a>
           </Button>
           <Button asChild size="lg" variant="outline">

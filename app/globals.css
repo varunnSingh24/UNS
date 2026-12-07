@@ -177,7 +177,12 @@ html[data-intro="seen"] [data-intro-overlay] {
   to { opacity: 1; }
 }
 
-/* Pages with the sticky mobile "Book Now" bar keep the footer's last row clear of it. */
+/* Pages with the sticky mobile "Book Now" bar keep the footer's last row, and the chat button, clear of it. */
+@media (max-width: 767px) {
+  body:has([data-mobile-bar]) .concierge-chat {
+    bottom: 5.25rem;
+  }
+}
 @media (max-width: 767px) {
   body:has([data-mobile-bar]) footer {
     padding-bottom: 5.5rem;

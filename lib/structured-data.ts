@@ -6,6 +6,16 @@ const priceRange = () => {
   return `₹${Math.min(...rates).toLocaleString("en-IN")}–₹${Math.max(...rates).toLocaleString("en-IN")} per night`;
 };
 
+// Ratings in structured data come only from real, published, verified reviews.
+const aggregate = (r: { average: number; count: number }) => ({
+  "@type": "AggregateRating",
+  ratingValue: Math.round(r.average * 10) / 10,
+  reviewCount: r.count,
+  bestRating: 5,
+  worstRating: 1,
+});
+const withRating = <T extends Record<string, unknown>>(node: T, r: { average: number; count: number } | null) => (r ? { ...node, aggregateRating: aggregate(r) } : node);
+
 function lodging(id: keyof typeof LOCATIONS) {
   const loc = LOCATIONS[id];
   return {
@@ -26,19 +36,19 @@ function lodging(id: keyof typeof LOCATIONS) {
   };
 }
 
-export function homeStructuredData() {
+export function homeStructuredData(rating: { average: number; count: number } | null = null) {
   return {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, legalName: SITE.legalName, url: SITE.url, logo: `${SITE.url}/apple-icon.png`, email: SITE.conciergeEmail },
       { "@type": "WebSite", "@id": `${SITE.url}/#website`, name: SITE.name, url: SITE.url, publisher: { "@id": `${SITE.url}/#org` } },
-      lodging("lodha-belmondo"),
-      lodging("vishal-nagar"),
+      withRating(lodging("lodha-belmondo"), rating),
+      withRating(lodging("vishal-nagar"), rating),
     ],
   };
 }
 
-export function studioStructuredData(studio: Studio) {
+export function studioStructuredData(studio: Studio, rating: { average: number; count: number } | null = null) {
   return {
     "@context": "https://schema.org",
     "@type": "HotelRoom",
@@ -51,6 +61,7 @@ export function studioStructuredData(studio: Studio) {
     bed: studio.bed,
     amenityFeature: studio.amenities.map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })),
     containedInPlace: { "@id": `${SITE.url}/#${studio.location}` },
+    ...(rating ? { aggregateRating: aggregate(rating) } : {}),
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",

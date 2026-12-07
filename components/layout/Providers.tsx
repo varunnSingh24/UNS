@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { Toaster } from "sonner";
 import { CursorFollower } from "@/components/motion/CursorFollower";
 import { RouteTransition } from "@/components/motion/RouteTransition";
@@ -15,7 +16,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <AvailabilityProvider>
       <SearchProvider>
         {children}
-        <RouteTransition />
+        <Suspense fallback={null}>
+          <RouteTransition />
+        </Suspense>
         <CursorFollower />
         <Toaster
           position="bottom-right"

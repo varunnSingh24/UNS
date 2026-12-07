@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, Suspense, useContext, useEffect, useRef, useState } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,8 +18,6 @@ export const useLenis = () => useContext(LenisContext);
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const [lenis, setLenis] = useState<Lenis | null>(null);
-  const pathname = usePathname();
-  const first = useRef(true);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -36,6 +34,22 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       setLenis(null);
     };
   }, []);
+
+  return (
+    <LenisContext.Provider value={lenis}>
+      {children}
+      {/* Reads the URL, so it sits in Suspense: pages with unpredictable URLs (private review links) need that. */}
+      <Suspense fallback={null}>
+        <RouteScrollReset lenis={lenis} />
+      </Suspense>
+    </LenisContext.Provider>
+  );
+}
+
+/** On route change: jump to the top (or the hash target) and re-measure scroll triggers. */
+function RouteScrollReset({ lenis }: { lenis: Lenis | null }) {
+  const pathname = usePathname();
+  const first = useRef(true);
 
   // Route change: jump to top (or the hash target) and re-measure triggers.
   useEffect(() => {
@@ -57,5 +71,5 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(jump);
   }, [pathname, lenis]);
 
-  return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
+  return null;
 }

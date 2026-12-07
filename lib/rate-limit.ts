@@ -6,7 +6,10 @@ const hits = new Map<string, number[]>();
 
 export function rateLimited(request: Request, bucket: string, limit: number, windowMs: number) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
-  const key = `${bucket}:${ip}`;
+  return rateLimitedKey(`${bucket}:${ip}`, limit, windowMs);
+}
+
+export function rateLimitedKey(key: string, limit: number, windowMs: number) {
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
   recent.push(now);

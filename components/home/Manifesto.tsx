@@ -1,7 +1,7 @@
 import { FadeUp } from "@/components/motion/Reveal";
 
 /** A quiet typographic beat between the hero and the locations. */
-export function Manifesto() {
+export function Manifesto({ hostedStays = 0 }: { hostedStays?: number }) {
   return (
     <section className="container-luxe py-24 md:py-40">
       <div className="grid gap-10 md:grid-cols-12">
@@ -19,7 +19,8 @@ export function Manifesto() {
           ["09", "Private studios"],
           ["02", "Pune addresses"],
           ["24/7", "WhatsApp concierge"],
-          ["0", "Hidden fees"],
+          // A real count of completed stays replaces the static line once there are enough to mean something.
+          hostedStays >= 5 ? [String(hostedStays), "Stays hosted"] : ["0", "Hidden fees"],
         ].map(([n, l], i) => (
           <FadeUp key={l} delay={i * 0.08}>
             <dt className="font-serif text-5xl font-light text-champagne md:text-6xl">{n}</dt>

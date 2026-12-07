@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/layout/JsonLd";
+import { StudioReviews } from "@/components/reviews/StudioReviews";
 import { StudioExperience } from "@/components/studio/StudioExperience";
+import { getReviewSnapshot } from "@/lib/reviews";
+import { MIN_REVIEWS_FOR_RATING } from "@/lib/review-format";
 import { SITE } from "@/lib/site";
 import { studioStructuredData } from "@/lib/structured-data";
 import { getStudio, LOCATIONS, STUDIOS, studiosByLocation } from "@/lib/studios";
@@ -38,10 +41,17 @@ async function StudioContent({ params }: { params: PageProps<"/studios/[slug]">[
   const studio = getStudio(slug);
   if (!studio) notFound();
   const related = studiosByLocation(studio.location).filter((s) => s.slug !== studio.slug);
+  const snapshot = await getReviewSnapshot();
+  const rating = snapshot.perStudio[studio.slug];
   return (
     <>
-      <JsonLd data={studioStructuredData(studio)} />
-      <StudioExperience studio={studio} related={related} />
+      <JsonLd data={studioStructuredData(studio, rating && rating.count >= MIN_REVIEWS_FOR_RATING ? rating : null)} />
+      <StudioExperience
+        studio={studio}
+        related={related}
+        rating={rating}
+        reviewsSlot={<StudioReviews snapshot={snapshot} slug={studio.slug} name={studio.name} />}
+      />
     </>
   );
 }

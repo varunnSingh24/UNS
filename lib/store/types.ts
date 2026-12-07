@@ -27,7 +27,53 @@ export type Booking = {
   refundAmount: number | null;
   refundId: string | null;
   cancelReason: string | null;
+  /** Secret link token that lets this guest review their stay. */
+  reviewToken: string | null;
+  reviewRequestedAt: string | null;
 };
+
+export type ReviewSource = "direct" | "airbnb" | "google" | "booking" | "other" | "demo";
+export type TripType = "business" | "getaway" | "extended" | "celebration";
+export type ReviewStatus = "published" | "hidden";
+
+export type Review = {
+  id: string;
+  studioSlug: string;
+  /** Set for reviews written through the site by a guest with a completed booking. */
+  orderId: string | null;
+  guestName: string;
+  guestCity: string;
+  tripType: TripType | null;
+  rating: number;
+  title: string;
+  body: string;
+  /** YYYY-MM of the stay */
+  stayMonth: string;
+  source: ReviewSource;
+  /** True only for reviews linked to a paid, completed booking made on this site. */
+  verified: boolean;
+  status: ReviewStatus;
+  featured: boolean;
+  hostReply: string | null;
+  hostReplyAt: string | null;
+  createdAt: string;
+};
+
+export type ReviewInput = Omit<Review, "id" | "status" | "featured" | "hostReply" | "hostReplyAt" | "createdAt">;
+
+export type ReviewSummary = {
+  count: number;
+  average: number;
+  /** index 0 = 1 star … index 4 = 5 stars */
+  distribution: [number, number, number, number, number];
+  latestAt: string | null;
+};
+
+export class ReviewExistsError extends Error {
+  constructor() {
+    super("This stay has already been reviewed.");
+  }
+}
 
 export type Block = { id: string; studioSlug: string; checkIn: string; checkOut: string; reason: string };
 
@@ -42,6 +88,7 @@ export type HoldInput = Omit<
   Booking,
   | "reference" | "status" | "paymentId" | "emailStatus" | "whatsappStatus" | "holdExpiresAt"
   | "createdAt" | "confirmedAt" | "cancelledAt" | "refundAmount" | "refundId" | "cancelReason"
+  | "reviewToken" | "reviewRequestedAt"
 > & { holdMinutes: number };
 
 /** Thrown when the nights are no longer free. */
@@ -78,4 +125,22 @@ export interface BookingStore {
   /** Throws StayUnavailableError if a live booking overlaps. */
   addBlock(block: Omit<Block, "id">): Promise<Block>;
   deleteBlock(id: string): Promise<void>;
+
+  // ── Reviews ──
+  getByReviewToken(token: string): Promise<Booking | null>;
+  /** Throws ReviewExistsError when this booking already has a review. */
+  createReview(input: ReviewInput): Promise<Review>;
+  getReviewByOrder(orderId: string): Promise<Review | null>;
+  /** Published reviews, newest first (featured first when `featuredFirst`). */
+  listReviews(opts: { studioSlug?: string; limit?: number; includeHidden?: boolean; featuredFirst?: boolean }): Promise<Review[]>;
+  /** Summary over published reviews; all studios when `studioSlug` is omitted. */
+  reviewSummary(studioSlug?: string): Promise<ReviewSummary>;
+  setReviewStatus(id: string, status: ReviewStatus): Promise<void>;
+  setReviewFeatured(id: string, featured: boolean): Promise<void>;
+  setReviewReply(id: string, reply: string | null): Promise<void>;
+  /** Confirmed stays that ended before `today` (within `windowDays`) with no review request sent yet and no review. */
+  dueReviewRequests(today: string, windowDays: number): Promise<Booking[]>;
+  markReviewRequested(orderId: string): Promise<void>;
+  /** Completed confirmed stays (check-out before today) and their total nights. */
+  hostedStats(today: string): Promise<{ stays: number; nights: number }>;
 }

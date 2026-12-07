@@ -10,6 +10,7 @@ import { ClipReveal } from "@/components/motion/ClipReveal";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { FadeUp, LineReveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/button";
+import { RatingBadge } from "@/components/reviews/RatingBadge";
 import { BlurImage } from "@/components/ui/blur-image";
 import { formatShort } from "@/lib/dates";
 import { LOCATIONS, type Studio } from "@/lib/studios";
@@ -52,7 +53,18 @@ function MobileBookBar({ studio, onPickDates }: { studio: Studio; onPickDates: (
   );
 }
 
-export function StudioExperience({ studio, related }: { studio: Studio; related: Studio[] }) {
+export function StudioExperience({
+  studio,
+  related,
+  rating,
+  reviewsSlot,
+}: {
+  studio: Studio;
+  related: Studio[];
+  rating?: { average: number; count: number };
+  /** Server-rendered reviews section, placed before the "more at this address" block. */
+  reviewsSlot?: React.ReactNode;
+}) {
   const loc = LOCATIONS[studio.location];
   const [lightbox, setLightbox] = useState<number | null>(null);
   const lenis = useLenis();
@@ -90,6 +102,11 @@ export function StudioExperience({ studio, related }: { studio: Studio; related:
                 <MapPin className="size-3 text-champagne" strokeWidth={1.5} /> {loc.name}
               </span>
               <span className="label">{studio.code}</span>
+              {rating && (
+                <a href="#reviews" className="transition-colors hover:text-champagne">
+                  <RatingBadge average={rating.average} count={rating.count} />
+                </a>
+              )}
             </div>
             <LineReveal as="h1" immediate delay={0.4} className="font-serif text-display font-light" lines={[studio.name]} />
             <p className="mt-5 max-w-xl font-serif text-xl font-light italic text-champagne-soft md:text-2xl">{studio.tagline}</p>
@@ -225,6 +242,8 @@ export function StudioExperience({ studio, related }: { studio: Studio; related:
           </ul>
         </div>
       </section>
+
+      {reviewsSlot}
 
       {/* More at this address */}
       {related.length > 0 && (
