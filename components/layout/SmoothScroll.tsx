@@ -49,14 +49,13 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 /** On route change: jump to the top (or the hash target) and re-measure scroll triggers. */
 function RouteScrollReset({ lenis }: { lenis: Lenis | null }) {
   const pathname = usePathname();
-  const first = useRef(true);
+  // Act only when the path really changes. The first load is handled by HashRestore, and Lenis becoming
+  // ready must not count as a navigation (it used to scroll back to the top just after an anchor jump).
+  const lastPath = useRef(pathname);
 
-  // Route change: jump to top (or the hash target) and re-measure triggers.
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
     const hash = window.location.hash;
     const jump = window.setTimeout(() => {
       const target = hash ? document.querySelector<HTMLElement>(hash) : null;
@@ -66,7 +65,11 @@ function RouteScrollReset({ lenis }: { lenis: Lenis | null }) {
       } else {
         lenis?.scrollTo(0, { immediate: true });
       }
-      ScrollTrigger.refresh();
+      try {
+        ScrollTrigger.refresh();
+      } catch (err) {
+        console.warn("[motion] refresh skipped:", err);
+      }
     }, 30);
     return () => window.clearTimeout(jump);
   }, [pathname, lenis]);

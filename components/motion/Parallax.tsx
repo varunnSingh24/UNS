@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { safeContext } from "@/lib/safe-gsap";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,7 +15,7 @@ export function Parallax({ children, className, amount = 12 }: { children: React
 
   useLayoutEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
+    return safeContext(() => {
       gsap.fromTo(
         inner.current,
         { yPercent: -amount },
@@ -25,7 +26,6 @@ export function Parallax({ children, className, amount = 12 }: { children: React
         }
       );
     });
-    return () => ctx.revert();
   }, [amount]);
 
   return (

@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { safeContext } from "@/lib/safe-gsap";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -39,7 +40,7 @@ export function ClipReveal({
 
   useLayoutEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
+    return safeContext(() => {
       const tl = gsap.timeline({
         scrollTrigger: { trigger: frame.current, start, once: true },
         delay,
@@ -50,7 +51,6 @@ export function ClipReveal({
         { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut" }
       ).fromTo(inner.current, { scale: zoom }, { scale: 1, duration: 2.2, ease: "expo.out" }, 0.1);
     });
-    return () => ctx.revert();
   }, [direction, zoom, delay, start]);
 
   return (

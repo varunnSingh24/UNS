@@ -7,6 +7,7 @@ import { Parallax } from "@/components/motion/Parallax";
 import { FadeUp, LineReveal } from "@/components/motion/Reveal";
 import { BlurImage } from "@/components/ui/blur-image";
 import { AMENITY_IMAGES } from "@/lib/studios";
+import { safeMatchMedia } from "@/lib/safe-gsap";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -89,8 +90,7 @@ function DayStrip() {
   const track = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+    return safeMatchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const el = track.current!;
       const distance = () => el.scrollWidth - window.innerWidth;
       gsap.to(el, {
@@ -107,7 +107,6 @@ function DayStrip() {
         },
       });
     });
-    return () => mm.revert();
   }, []);
 
   return (

@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { CursorFollower } from "@/components/motion/CursorFollower";
 import { RouteTransition } from "@/components/motion/RouteTransition";
 import { AvailabilityProvider } from "./AvailabilityContext";
+import { HashRestore } from "./HashRestore";
 import { IntroProvider } from "./IntroContext";
 import { SearchProvider } from "./SearchContext";
 import { SmoothScroll } from "./SmoothScroll";
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <AvailabilityProvider>
       <SearchProvider>
         {children}
+        <HashRestore />
         <Suspense fallback={null}>
           <RouteTransition />
         </Suspense>

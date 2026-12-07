@@ -48,7 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Before first paint: skip the opening sequence on repeat visits and for reduced motion. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem("uns:intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="seen"}catch(e){}`,
+            __html: `try{if(sessionStorage.getItem("uns:intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="seen"}catch(e){}try{var h=location.hash;if(h.length>1){window.__unsHash=h;history.replaceState(history.state,"",location.pathname+location.search)}}catch(e){}`,
           }}
         />
         {/* Without JavaScript the reveal animations never run, so show everything as designed-final. */}

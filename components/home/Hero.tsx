@@ -11,6 +11,7 @@ import { BlurImage } from "@/components/ui/blur-image";
 import { roundRating } from "@/lib/review-format";
 import { HERO_IMAGE } from "@/lib/studios";
 import { BookingBar } from "./BookingBar";
+import { safeContext } from "@/lib/safe-gsap";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,7 +37,7 @@ export function Hero({ proof = null }: { proof?: { average: number; count: numbe
 
   useLayoutEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
+    return safeContext(() => {
       // Scroll: the frame recedes like a camera dolly while the photo drifts slower than the page.
       const tl = gsap.timeline({
         scrollTrigger: { trigger: section.current, start: "top top", end: "bottom top", scrub: 0.6 },
@@ -45,7 +46,6 @@ export function Hero({ proof = null }: { proof?: { average: number; count: numbe
         .to(image.current, { yPercent: 16, ease: "none" }, 0)
         .to(copy.current, { yPercent: -40, opacity: 0, ease: "none" }, 0);
     });
-    return () => ctx.revert();
   }, []);
 
   return (
