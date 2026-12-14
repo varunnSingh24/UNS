@@ -1,0 +1,689 @@
+{
+ "/photos/ardent/living.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoMAAkAA4BaJZgCdAELXblK/WgA+VYIKpm9hJmPJ+T69Uam/KX71tisd+jdMvDMhYSoNLgDOoIyPGMbpCoFNrlpJQ7+8rgV9IlJhQwA"
+ },
+ "/photos/ardent/tv-wall.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAQCdASoMAAkAA4BaJZACdADcob2z8AAA/pr5LKn4rB1tCNtWnfJliunGykoc7zliPewLg01uI4GedXjF0B4x4hcMJrYW0lJg4RzAhfgAAA=="
+ },
+ "/photos/atelier/bedroom-2.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoMAAkAA4BaJYgCdADc++anNzWQAP6bu+bwet899jbx1QB9uWlv31Bp3u/XAhH9jlrlrHM9/q5wmf01qt5OSpHHsrmsFN+3T8AuJAAA"
+ },
+ "/photos/atelier/bedroom.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoMAAkAA4BaJQBOgMW0zT8wbrkwAM437IO5l8PLHPWAsTxEyZVFgNXpH1QavkLg8/FH05jd9gIQw9sXJ5Hn9GSpKl60WQSMcAA="
+ },
+ "/photos/atelier/kitchen.webp": {
+  "w": 480,
+  "h": 270,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoMAAcAA4BaJZgCdAELz3w6ByAA/kVd3ISlwOsrynS2T2c+HYjT4NJZWnznw2x/fUDiVmcm47gKm7fEkAAAAA=="
+ },
+ "/photos/atelier/living.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoMAAkAA4BaJbACdADp+hIISD3QAOJ+n38ByiKVtNFxrSXf3y//i0K4WQy6PIDdmyF+/UvDU9JzpO0IdvOWVNh3ctG2OI0S0U/lAAAA"
+ },
+ "/photos/atelier/lounge.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoMAAkAA4BaJbACdADdYa8YvggAAPlsLKPEHz58vEdq3KgD6ynsjY0125jxkVwBKgzoPZ73A20f10OdC3wKmuT68boGQuGvgGpC+AAA"
+ },
+ "/photos/atelier/sofa.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACwAQCdASoMAAkAA4BaJQBOgBtnvbkgAPle9+fuDxOEatWv/lK1WEyNi+wr2LjkYwg9B+ytIiFAc1yV7B+8wa9yxA62YwRYAAA="
+ },
+ "/photos/atelier/tv-wall.webp": {
+  "w": 480,
+  "h": 640,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQAgCdASoMABAAA4BaJaACdAYuvbWYLIg1SAAA/t/1YGfkAzn8DrXD0Ku0xK6WyJZ89A0feHZH4CFI/jm3BQMldilJ1DenXseRrMS+AIT9fL3Vb2FO/tBQa6EKewWf8tQTkAAA"
+ },
+ "/photos/belmondo/billiards.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoMAAcAA4BaJagCdADcT8Rl3gAA/tKUUOzu0ZZFuFZMbBbItG+D9BDAk2C/eSArlcl08FYQFUVwWexsRB1tnxSQHpuj4fSAAAA="
+ },
+ "/photos/belmondo/boating.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACwAQCdASoMAAcAA4BaJbACdADW2Xn4AM41uilSPRlac6H26ii7l4W/jdVWoDigwpafpFxB65ZcyHWpBYSuxkMYuTt5RKVlWJBfCAAA"
+ },
+ "/photos/belmondo/clubhouse.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoMAAcAA4BaJagCdAD0Ibe3fgAA/tqqUsRK7JYxXdchIoCs5C4UdMcQfbfDp7Ns2ttW3NPvyBowTh906KtvYboxgsuAAA=="
+ },
+ "/photos/belmondo/games-room.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoMAAcAA4BaJZACdAD0XgrHCAD+n7xJ2CBjRWb8AeLYvl3AjYLbcmcw5tVfHIbk5fhdkwhK5NsSkuIaRi4awQvMCCa7aBnhgAA="
+ },
+ "/photos/belmondo/golf.webp": {
+  "w": 1484,
+  "h": 1060,
+  "widths": [
+   640,
+   1080,
+   1484
+  ],
+  "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoMAAkAA4BaJZACdAEOO/OdAADhXcLo8biA4tmbRm82wAFcH2EKXA6LqrExKurwceG0KhkYP4N6pB8MIvWJ+wzKzZAAAA=="
+ },
+ "/photos/belmondo/gym-2.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoMAAcAA4BaJYgCdAEDbhw5YADyU9Di+oASTKBvi8xH2CqxTfSa80W/kE6HAqzJaqw/Sq7d+v5T4yAA"
+ },
+ "/photos/belmondo/gym.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoMAAcAA4BaJbACdAD6IZdb+AAAziZu+hUdt44ovqpvWq/dl2bQf42EqhN7RNcDaYVGOxrRJjZm0yRpr/hy3i8It478SoAA"
+ },
+ "/photos/belmondo/horse.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoMAAcAA4BaJagCdAEWzMpDvZyAAM3tBc7ENU0cde1USTsGwc3wUUM555MGna0pNPZ0V7hwNERmZXOrExJrNpZHJIOWbUKEZ5m4+AAA"
+ },
+ "/photos/belmondo/jetty-dusk.webp": {
+  "w": 1600,
+  "h": 901,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoMAAcAA4BaJZgCdAEOPIJrPAD+wH+nJS4ZYqgY5TD8hqIJmgDeTUXMSMt7i4qw2gYjjk2HbrNIO0xyqBtB+kuDz6zRYgmTAAA="
+ },
+ "/photos/belmondo/jetty.webp": {
+  "w": 1536,
+  "h": 1024,
+  "widths": [
+   640,
+   1080,
+   1536
+  ],
+  "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoMAAgAA4BaJbACdAEOPCaToADeZVXua0EuchppnjzwnKt53gG9NTZkyJ96bHJOglfFX/IXTk41CRm88t28IgAA"
+ },
+ "/photos/belmondo/lake.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoMAAcAA4BaJagCdADygkIkgAD+gt20RmYQPELvy7WY//FsnUb8Owx+VHTMD2ShoJY84yXJ59oO2ZzvY8KIAqJ3bQG6g7KQMAA="
+ },
+ "/photos/belmondo/paddock.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACwAQCdASoMAAcAA4BaJbACdAEQBZLQAP6f5RcpE9vHWpqDfeFX2Dwdk2l4MGTfwl2IufvIWoL5c6jspZDjmUF6wjuHwUZAAAA="
+ },
+ "/photos/belmondo/pool.webp": {
+  "w": 961,
+  "h": 1600,
+  "widths": [
+   640,
+   961
+  ],
+  "blur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAQBACdASoMABQAPu1iqU2ppaOiMAgBMB2JbACdMoRwIsAAr3wHJivNqAD+0No9KSqwS3msS190mcrNvwhz2o7dhuQhmHAOy9cu2LEihOlLn9N+I3ynATohGbKHjPEKSuH3cinF1gT56BnruwmQ78aMdBzH29U5D2OAT7yLeLvcjzSoh2gbgAAA"
+ },
+ "/photos/belmondo/snooker.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoMAAcAA4BaJaACdAELKTgQAAD9qYflCqt8/+eeH8bLhA3H0uJCtjQgZ2MiPnaB6cL8F6elDLnVft+UUwlcrKJkhV4AAA=="
+ },
+ "/photos/belmondo/table-tennis.webp": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoMAAcAA4BaJbACdAEVvMsVpvwAAPsac2CviyvuQGT2cD2ohyKn6i87ZLjvI2JZJWHbwtpUrWLpZZa8gHit/2TEwpq/sOMFcCYAAA=="
+ },
+ "/photos/fairway/balcony-dusk.webp": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAQCdASoMABAAA4BaJagCdAEVJ5LAAPshYWMw/535ja5SfyGgQucKUfoVuVFlFoWmptpG31jiwfF7FbTitmVwUV3OGW+2qk+R0cIDWIEFvAAA"
+ },
+ "/photos/fairway/balcony.webp": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoMABAAA4BaJQBOgBZOk+D+AAD+x21ZNOEgUzV+7v+OzDllhTXi9WztzmU/+pS3Uo7ZZs0Y6MPKgy/fDDA0+8aIAAA="
+ },
+ "/photos/fairway/bathroom.webp": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoMABAAA4BaJYgCdAELh1gIerVgAP7hlX7+fXTmGDpopqv/saFbsYSgciU6lRFRetgjqcfuOAxMPi3sdKIE2lUl0uQ2CabeQAA="
+ },
+ "/photos/fairway/bedroom-2.webp": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1080,
+   1280
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoMAAkAA4BaJYgCdAYt9SFkRIGAAP7XYMUinxCDolUyzc2qYXIEXBYfthXwOxSq1d73EJIK/voALEr6QtaUceJMfaS+n+whWkuNEAAA"
+ },
+ "/photos/fairway/bedroom.webp": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1080,
+   1280
+  ],
+  "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoMAAkAA4BaJZgCdAEO6vGn6MAA/rfMl7zaOUaneDjiHOdrTgzrwQXbFEcNc6gxL8SQrrjQ4a7qNdR3W5ar59BqxLWTUAAA"
+ },
+ "/photos/fairway/desk-tall.webp": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACQAQCdASoMABAAA4BaJbACdADySfwA/rVikdLteGqbk6jFqINqjr+c2DdMN4WrQnVrcp0hf/6GqjU/gfmzxCgypTMh0E7NNNYlT87EvsmIYhH+BJWOMQAA"
+ },
+ "/photos/fairway/desk.webp": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1080,
+   1280
+  ],
+  "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoMAAkAA4BaJZACdADhlYJgJXAA/t/oLTQ+WexzkCBaIvahWzNvZAlNNuUDKhNtQG3mQ8W/q7QB/RfYHBREqq9IBlrFkUAA"
+ },
+ "/photos/fairway/kitchen.webp": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwAgCdASoMABAAA4BaJZgCdAEfbBKM0gvyAAD+4LUD4NgJEZwTUYmREaolfj99mWnWASyFOH6X3mM+jH1/Qk2sbDIBpzebwh0pjZQGqAMAAA=="
+ },
+ "/photos/fairway/living.webp": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1080,
+   1280
+  ],
+  "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoMAAkAA4BaJZgCdAEDdlgjwAD+06ZVPRJOH1HJ0unw9NkSK5eeBmxPfAsl+TroRjTMo2mohK1w3QC/e5apMjbLVLcAAA=="
+ },
+ "/photos/fairway/lounge.webp": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1080,
+   1280
+  ],
+  "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAQCdASoMAAkAA4BaJZgCdAD541xcAAD+54yb7N6F4Nrmu3Xc/yr8h12Mf3WV+k/vTqb+UNbsbDTHANeqkOXnWM/0l12gMulttlBAS+ZynXYAAAA="
+ },
+ "/photos/graphite/bedroom-2.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoMAAkAA4BaJYgCdADc++anNzWQAP6bu+bwet899jbx1QB9uWlv31Bp3u/XAhH9jlrlrHM9/q5wmf01qt5OSpHHsrmsFN+3T8AuJAAA"
+ },
+ "/photos/graphite/bedroom.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoMAAkAA4BaJQBOgMW0zT8wbrkwAM437IO5l8PLHPWAsTxEyZVFgNXpH1QavkLg8/FH05jd9gIQw9sXJ5Hn9GSpKl60WQSMcAA="
+ },
+ "/photos/graphite/living.webp": {
+  "w": 1440,
+  "h": 1080,
+  "widths": [
+   640,
+   1080,
+   1440
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoMAAkAA4BaJaACdAYtVwVvctW8APa/hJZYrTN9iEuwbtw6uWvP9hzW2+n/CfR1IQB+3R5//kqnxb15IxZXEBdjqk71ulYLAFfh3xAA"
+ },
+ "/photos/horizon/bathroom.webp": {
+  "w": 960,
+  "h": 655,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoMAAgAA4BaJZgCdAYt9dAI0XUAAPkhqpPjqzoX2OJeL74bFP+T/offsxIR2+Vq/jcY1fnt/LNDnCF+2djqkBgAAAA="
+ },
+ "/photos/horizon/bedroom-2.webp": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1080,
+   1280
+  ],
+  "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoMAAkAA4BaJYgCdAERAeJmQAD+yVNhvfR3577/kBXAvgh1Rfo5Us+DG4/kPuV72fI38SeLPRIyj+9VWikZ4Q6DpL6jYDqv788AAA=="
+ },
+ "/photos/horizon/bedroom.webp": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1080,
+   1280
+  ],
+  "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwAgCdASoMAAkAA4BaJYgCdAEedkQHtZorAAD+l/QFXUDNhESlFrVMxp3dMeV3vnDfdNzufiTUbuak3n+ZdYypeMJpJ0NlAnmgAA=="
+ },
+ "/photos/horizon/kitchen-2.webp": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoMABAAA4BaJZACdADyhvuIimSAAP7noY840HnayoLlFbVnTInsj3vE/IPTJ5bM5UNLLuPZCds2A0ElyNnX9jJHOPbHusFOpYYTlBLEKsmMCAAA"
+ },
+ "/photos/horizon/kitchen.webp": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1080,
+   1280
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoMAAkAA4BaJQBOgCPOqjbh6AAA/pFrKci+BqyHLzKAs4LFukWhv5XhWd8rGz6G5TrKvp36yB8tfw3xP62UTLAUH0rB/JfgAAA="
+ },
+ "/photos/horizon/living.webp": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1080,
+   1280
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoMAAkAA4BaJagCdAD59PVUAAD+yn95yRvVw+WsZBrh7NROTiYcpvMZvoeCEuwJHkUcjKLQjQHVu7EJ3ZbHKUkaVPpWium+AAA="
+ },
+ "/photos/horizon/lounge.webp": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwAgCdASoMABAAA4BaJagCdAYvNq/SBsK1AAD+4NFf8OtS60MyVjaGMKQbtWe95j9Xn4F4URfD6Nb/pZUCn7KxMddHWBHu9gDL1Om47C22/MfSmc4L0mtfpJtmGOdehcCbyKUYFVXgAA=="
+ },
+ "/photos/linden/bedroom.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoMAAkAA4BaJYgCdAEWO8fFBKxAAP4HVMOOTXjFnBaFKmkJRFwvvS1vIm1zXI4ZJCUXdYMQzy0KP0qh+xvRUIJjsexzfBQAAAA="
+ },
+ "/photos/linden/dining.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwAgCdASoMAAkAA4BaJZACdH8AF8eSS2n8AAD+6HN7kxeQ72YGHllaJvgKWwVGzodZE8B35gmrcYC3M2V/xy5U8TPWybcrTR9LR4bB4NTgAA=="
+ },
+ "/photos/linden/kitchen.webp": {
+  "w": 480,
+  "h": 270,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoMAAcAA4BaJZgCdAELz3w6ByAA/kVd3ISlwOsrynS2T2c+HYjT4NJZWnznw2x/fUDiVmcm47gKm7fEkAAAAA=="
+ },
+ "/photos/linden/living.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAwAgCdASoMAAkAA4BaJaACdAEQW+G0klZAAAD91UTBjOvAu9S0c485uWnkGsAHbpmHHEn+v/WrGRF0QcQJqtHOzkjWv1txouDgAMXdciv1aAAA"
+ },
+ "/photos/linden/tv-wall.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoMAAkAA4BaJZgCdADO7fPRgAD+lLRYr5cEG998GOVEXlYguavUjAaU+sxkDssut1t+6r/QnpDrCGsA61HzOMxQmZ26lhgA"
+ },
+ "/photos/meridian/living.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoMAAkAA4BaJZACdH8AE51RwepwAP5PodnlQFGlmcVMW5XV3Sh3rmWxPPnT9ALlY/LkFvsxFnQmnzvQuO0pFnZ7SjRNy8ZY7oxKb7bKT1q8gUAA"
+ },
+ "/photos/meridian/lounge.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoMAAkAA4BaJYgCdAYrxczlZrYAAP7oQ/cL3g5riyMIteF3uS5l0fMCPi6MPBh1uUPDJEok8biXzNRC/yIpowmO7SrvsAAA"
+ },
+ "/photos/pavilion/balcony.webp": {
+  "w": 1025,
+  "h": 1270,
+  "widths": [
+   640,
+   1025
+  ],
+  "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoMAA8AA4BaJZACdADcJPP/pakAAP7KRycB74hfw4lh/3KpRC94pG/K31KKIGf3Jc812R/8ZY0G8RotrRu30S0OPtBXeogihndPgnNla82AIylu5AeIAA=="
+ },
+ "/photos/pavilion/bathroom.webp": {
+  "w": 791,
+  "h": 800,
+  "widths": [
+   640,
+   791
+  ],
+  "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoMAAwAA4BaJYwCdAD0C1o0dAAA/mArJaKufF+kVLlVjNLih+N4NWoIvIvJ9Zn70i5P3QslGYOJnu/41EnYaQuRIY6uGQAA"
+ },
+ "/photos/pavilion/bedroom-2.webp": {
+  "w": 1086,
+  "h": 1448,
+  "widths": [
+   640,
+   1080,
+   1086
+  ],
+  "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoMABAAA4BaJQBdgBuN5vN7PgAA/rAe7r3iqXfh2SZkXKyUzGptU7Fv860gQ6Ky7MEvkuMDcP/wPVgiIRJpa1fMdoUbxyJ02aTKddAAAAA="
+ },
+ "/photos/pavilion/bedroom.webp": {
+  "w": 1448,
+  "h": 1086,
+  "widths": [
+   640,
+   1080,
+   1448
+  ],
+  "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoMAAkAA4BaJZQC7ADp2RzFYAAA/vCJd03rrCLVsD2eps9rrzJkSIqliZHljsl9mrSe1VSzzO8mEAAA"
+ },
+ "/photos/pavilion/living.webp": {
+  "w": 1448,
+  "h": 1086,
+  "widths": [
+   640,
+   1080,
+   1448
+  ],
+  "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoMAAkAA4BaJZgCdADp/sTmPGAAAP6RTZ9Omx7xv5Nglq8HOmQGBnpaWi0LjHhwBAJu0F4apk0EM7G/9gQIA8C38NHiUAsoBgQAAA=="
+ },
+ "/photos/pavilion/view.webp": {
+  "w": 1448,
+  "h": 1086,
+  "widths": [
+   640,
+   1080,
+   1448
+  ],
+  "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoMAAkAA4BaJYgCdADcTY5eLUAA/mu1owlHXHOZiGy0igZWAeW3rpWc3QH4I/r62gD5v0JBCq8/b9QAAAA="
+ },
+ "/photos/penthouse/balcony-2.webp": {
+  "w": 480,
+  "h": 640,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoMABAAA4BaJYwCw7DdGupkvfgA/opIM74O3tykF76wz+UfdfKcVVy+lyBim221ymkMaxe6egdX1ornyml7zAhaMUT9x22jjaBapVL5HAAAAA=="
+ },
+ "/photos/penthouse/balcony.webp": {
+  "w": 480,
+  "h": 640,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQAgCdASoMABAAA4BaJagCdADcfoE0HFOAAP7c8xsIq/5Mj0RKqUcvHMCidHPhEQl3OkjUYO3EhI8TTLYM4Uqk3bdG0pkecpXPKIxvsoVBArLuyoAAAA=="
+ },
+ "/photos/penthouse/bedroom-2.webp": {
+  "w": 480,
+  "h": 270,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoMAAcAA4BaJYgCdADdJqmfeAAA+XnyDAMFE8AUVOm3ANGq53FuCZcZ2KvphTMqjrTWuITgRnjlzd7ry2WC5AAA"
+ },
+ "/photos/penthouse/bedroom.webp": {
+  "w": 480,
+  "h": 853,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoMABUAPu1iqU2ppaQiMAgBMB2JQBOmUABwdo0UIZL3fzRSAAD+tfdGBZrovlneB5p+PY8FuD762tzxEvpDYzavM/cSqLMGPZEBnETzO2Ix+xxKk8+eoCcaCbXMot8jYiHv1Ld8PAA="
+ },
+ "/photos/penthouse/kitchen.webp": {
+  "w": 480,
+  "h": 270,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoMAAcAA4BaJZgCdAELz3w6ByAA/kVd3ISlwOsrynS2T2c+HYjT4NJZWnznw2x/fUDiVmcm47gKm7fEkAAAAA=="
+ },
+ "/photos/penthouse/living.webp": {
+  "w": 1440,
+  "h": 1080,
+  "widths": [
+   640,
+   1080,
+   1440
+  ],
+  "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoMAAkAA4BaJZgCdAEUVi32QeAAAPz2Q5t0iHyMbBN2G0abmY4mjUwXT8t34QdN46abcHONUlKq8scN3fzbfKvhgiAAAA=="
+ },
+ "/photos/penthouse/lounge.webp": {
+  "w": 480,
+  "h": 360,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAQCdASoMAAkAA4BaJaACdADzXjFAAM48gC/yOlXappAp3lq8p5dMJ6S9CIQaZXXaZpO0sbUch0TSNC7zY2P8/AujrH+lasAAAA=="
+ },
+ "/photos/penthouse/shower.webp": {
+  "w": 480,
+  "h": 575,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQAgCdASoMAA4AA4BaJZgCdADcQcuIoyQQAP7HLB2r0bkykHpILdQ1HZq9vz7f4S8epjw09R+QPu62XZjkEzMgtlh4WIpwrbQlIZC4ahawo8XxHeAAAA=="
+ },
+ "/photos/penthouse/washroom.webp": {
+  "w": 480,
+  "h": 853,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACQBACdASoMABUAPu1iqU2ppaQiMAgBMB2JZACdMoR3ACr4cm7YJTm/U3g0igAA/rgUPlBa0na6NvMUsmPrfO8eoBlukRoZeJBRB6WY1Y6o8v/tfaVwxWaaF2x+3ldz/AtIzLPGC9/lX6z30JNwTcMXb5mETMzFjEtwlTqAAAA="
+ },
+ "/photos/vishal-nagar/ashoka.webp": {
+  "w": 480,
+  "h": 350,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoMAAkAA4BaJYgCdAD5aCHhYAD+7t6iBGxXeuyjIDN2ThRw2vy3jax+9z9pqNVADabe0u7UrGiL8TTM5OVgAAAA"
+ },
+ "/photos/vishal-nagar/azurro.webp": {
+  "w": 480,
+  "h": 487,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAQCdASoMAAwAA4BaJQBOgCHHhrnUAAD+fn649daVPMoV/WmX6xFy1bdJIussZIE6WFv3TfkFiuYj36pVkK7kM1y9EXaUmYOeq5rCwRxo7UTxQAA="
+ },
+ "/photos/vishal-nagar/bajirao.webp": {
+  "w": 352,
+  "h": 400,
+  "widths": [
+   640,
+   704
+  ],
+  "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQAgCdASoMAA4AA4BaJbACdAEQ/ZWeC2MAAP7psM1MgHvNH6RMC3/HjkJitELWVAWNmc3LQmjuXVc8dcfnEfWepHFlwMzuAP7H7bsrkSNgdbfHKkgAAA=="
+ },
+ "/photos/vishal-nagar/chinese-wok.webp": {
+  "w": 400,
+  "h": 400,
+  "widths": [
+   640,
+   800
+  ],
+  "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoMAAwAA4BaJYgCdAEVvJWhNo8qAP7247Gf8jMlT5MdaS+91mEwboHPL5ipBzl8VKiFduykrp4T/AqqTHTbnh+hXj8qigiK7wAAAA=="
+ },
+ "/photos/vishal-nagar/durga.webp": {
+  "w": 400,
+  "h": 450,
+  "widths": [
+   640,
+   800
+  ],
+  "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwAgCdASoMAA0AA4BaJagCdAEPEBtuvvjFAAD+qz3d1GLxuuSKL8WiwXGb2CeCkogQataDrETpasUr8CZRWw9p9hkRw5u4Em0W3sJcDOFnDggyo+EMJI4SsOAzLFrglYAAAA=="
+ },
+ "/photos/vishal-nagar/evening-walk.webp": {
+  "w": 480,
+  "h": 643,
+  "widths": [
+   640,
+   960
+  ],
+  "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoMABAAA4BaJYgCdAEO43ZVqawAAP73ldjMmAJJmpycM1IAQAkDBk1knf69eeTfNO2T6InsybaOQ/hApQGOZIXMAAA="
+ },
+ "/photos/vishal-nagar/july7.webp": {
+  "w": 1440,
+  "h": 1031,
+  "widths": [
+   640,
+   1080,
+   1440
+  ],
+  "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoMAAkAA4BaJYwCdAELMm+4aQAA/vFVW4WWVndEZplovZC5PtOPhzEdSDZWX/W0PHqtumMbo9XpM1DAKWvoTNhIAAA="
+ }
+}

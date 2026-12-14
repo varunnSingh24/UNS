@@ -4,8 +4,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // Unsplash (imgix) resizes at the edge, so we hand sizing to it directly
-    // instead of double-optimising through the Next.js image server.
+    // Our photos are pre-built at fixed widths by scripts/build-photos.mjs; the loader picks the right one.
     loader: "custom",
     loaderFile: "./lib/image-loader.ts",
     qualities: [60, 72, 75, 78, 82],
@@ -15,6 +14,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
+      {
+        // File names stay the same when a photo is replaced, so cache for a day and refresh in the background.
+        source: "/photos/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
       {
         source: "/:path*",
         headers: [

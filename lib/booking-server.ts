@@ -9,6 +9,7 @@ import { renderConfirmationEmail, sendConfirmationEmail, sendOpsEmail } from "./
 import type { BookingNotice } from "./notify/types";
 import { renderWhatsAppText, sendWhatsAppConfirmation } from "./notify/whatsapp";
 import { razorpayEnabled, refundPayment } from "./payments/razorpay";
+import { shareImage } from "./photos";
 import { quoteStay } from "./pricing";
 import { getStore, StayUnavailableError, type Booking } from "./store";
 import { getStudio, LOCATIONS } from "./studios";
@@ -84,7 +85,7 @@ export function toNotice(b: Booking): BookingNotice {
     paymentId: b.paymentId ?? "",
     paymentProvider: b.paymentProvider,
     specialRequests: b.specialRequests,
-    heroImage: studio.images[0].src,
+    heroImage: shareImage(studio.images[0].src),
   };
 }
 

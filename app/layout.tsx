@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/layout/Providers";
+import { shareImage } from "@/lib/photos";
 import { SITE } from "@/lib/site";
+import { HERO_IMAGE } from "@/lib/studios";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Urban Nova Stays",
     locale: "en_IN",
-    images: [{ url: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&h=630&fit=crop&q=70" }],
+    images: [{ url: shareImage(HERO_IMAGE.src), width: 1200, height: 630 }],
   },
 };
 

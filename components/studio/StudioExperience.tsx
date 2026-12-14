@@ -13,11 +13,13 @@ import { Button } from "@/components/ui/button";
 import { RatingBadge } from "@/components/reviews/RatingBadge";
 import { BlurImage } from "@/components/ui/blur-image";
 import { formatShort } from "@/lib/dates";
+import { isSmallPhoto } from "@/lib/photos";
 import { LOCATIONS, type Studio } from "@/lib/studios";
-import { formatINR } from "@/lib/utils";
+import { cn, formatINR } from "@/lib/utils";
 import { BookingCard } from "./BookingCard";
 import { FloorPlan } from "./FloorPlan";
 import { Lightbox } from "./Lightbox";
+import { LocationGallery } from "./LocationGallery";
 import { StickySplit } from "./StickySplit";
 import { useStudioStay } from "./useStudioStay";
 
@@ -80,39 +82,68 @@ export function StudioExperience({
     { icon: Maximize2, label: "Size", value: `${studio.sqft} sq ft` },
     { icon: Users, label: "Guests", value: `Up to ${studio.maxGuests}` },
     { icon: BedDouble, label: "Bed", value: studio.bed },
-    { icon: Compass, label: "View", value: studio.view },
+    ...(studio.view ? [{ icon: Compass, label: "View", value: studio.view }] : []),
     { icon: Layers, label: "Level", value: studio.floor },
   ];
 
+  const lead = studio.images[0];
+  const framed = isSmallPhoto(lead.src);
+
+  const backLink = (
+    <Link href="/#collection" className="-my-2 inline-flex w-fit items-center gap-3 py-2 text-[0.68rem] uppercase tracking-[0.24em] text-alabaster/80 transition-colors hover:text-champagne">
+      <ArrowLeft className="size-4" strokeWidth={1.25} /> All residences
+    </Link>
+  );
+
+  const title = (
+    <div>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <span className="glass inline-flex items-center gap-2 px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.24em]">
+          <MapPin className="size-3 text-champagne" strokeWidth={1.5} /> {loc.name}
+        </span>
+        <span className="label">{studio.code}</span>
+        {rating && (
+          <a href="#reviews" className="transition-colors hover:text-champagne">
+            <RatingBadge average={rating.average} count={rating.count} />
+          </a>
+        )}
+      </div>
+      <LineReveal as="h1" immediate delay={0.4} className={cn("font-serif font-light", framed ? "text-headline" : "text-display")} lines={[studio.name]} />
+      <p className="mt-5 max-w-xl font-serif text-xl font-light italic text-champagne-soft md:text-2xl">{studio.tagline}</p>
+    </div>
+  );
+
   return (
     <article className="pb-24 md:pb-0">
-      {/* Hero */}
-      <header className="relative h-[92svh] min-h-[620px]">
-        <ClipReveal direction="center" zoom={1.18} start="top bottom" className="absolute inset-0">
-          <BlurImage src={studio.images[0].src} alt={studio.images[0].alt} fill preload sizes="100vw" quality={78} className="object-cover" />
-        </ClipReveal>
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/10 to-obsidian" />
-        <div className="container-luxe relative flex h-full flex-col justify-between pb-14 pt-28">
-          <Link href="/#collection" className="-my-2 inline-flex w-fit items-center gap-3 py-2 text-[0.68rem] uppercase tracking-[0.24em] text-alabaster/80 transition-colors hover:text-champagne">
-            <ArrowLeft className="size-4" strokeWidth={1.25} /> All residences
-          </Link>
-          <div>
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              <span className="glass inline-flex items-center gap-2 px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.24em]">
-                <MapPin className="size-3 text-champagne" strokeWidth={1.5} /> {loc.name}
-              </span>
-              <span className="label">{studio.code}</span>
-              {rating && (
-                <a href="#reviews" className="transition-colors hover:text-champagne">
-                  <RatingBadge average={rating.average} count={rating.count} />
-                </a>
-              )}
-            </div>
-            <LineReveal as="h1" immediate delay={0.4} className="font-serif text-display font-light" lines={[studio.name]} />
-            <p className="mt-5 max-w-xl font-serif text-xl font-light italic text-champagne-soft md:text-2xl">{studio.tagline}</p>
+      {/* Hero: full-bleed when the photo is large enough, otherwise framed beside the title */}
+      {framed ? (
+        <header className="relative overflow-hidden">
+          <div className="absolute inset-0" aria-hidden>
+            <BlurImage src={lead.src} alt="" fill sizes="640px" className="scale-125 object-cover opacity-35 blur-3xl" />
+            <div className="absolute inset-0 bg-gradient-to-b from-obsidian/60 via-obsidian/40 to-obsidian" />
           </div>
-        </div>
-      </header>
+          <div className="container-luxe relative flex min-h-[92svh] flex-col gap-10 pb-14 pt-28">
+            {backLink}
+            <div className="grid flex-1 items-center gap-10 lg:grid-cols-12">
+              <ClipReveal direction="center" zoom={1.12} start="top bottom" className="aspect-[4/3] w-full lg:order-2 lg:col-span-7">
+                <BlurImage src={lead.src} alt={lead.alt} fill preload sizes="(min-width: 1024px) 56vw, 100vw" className="object-cover" />
+              </ClipReveal>
+              <div className="lg:col-span-5">{title}</div>
+            </div>
+          </div>
+        </header>
+      ) : (
+        <header className="relative h-[92svh] min-h-[620px]">
+          <ClipReveal direction="center" zoom={1.18} start="top bottom" className="absolute inset-0">
+            <BlurImage src={lead.src} alt={lead.alt} fill preload sizes="100vw" quality={78} className="object-cover" />
+          </ClipReveal>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/10 to-obsidian" />
+          <div className="container-luxe relative flex h-full flex-col justify-between pb-14 pt-28">
+            {backLink}
+            {title}
+          </div>
+        </header>
+      )}
 
       {/* Intro + key facts */}
       <section className="container-luxe py-20 md:py-28">
@@ -241,6 +272,7 @@ export function StudioExperience({
             ))}
           </ul>
         </div>
+        <LocationGallery location={loc} />
       </section>
 
       {reviewsSlot}

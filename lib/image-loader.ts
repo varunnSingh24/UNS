@@ -1,15 +1,16 @@
 "use client";
 
+import photos from "./photos.json";
+
 type LoaderArgs = { src: string; width: number; quality?: number };
 
-export default function imageLoader({ src, width, quality }: LoaderArgs) {
-  if (src.startsWith("https://images.unsplash.com")) {
-    const url = new URL(src);
-    url.searchParams.set("w", String(width));
-    url.searchParams.set("q", String(quality ?? 72));
-    url.searchParams.set("auto", "format");
-    url.searchParams.set("fit", "crop");
-    return url.toString();
-  }
-  return src;
+const WIDTHS = photos as Record<string, { widths: number[] }>;
+
+/** Serves the smallest pre-built size (see scripts/build-photos.mjs) that covers the requested width. */
+export default function imageLoader({ src, width }: LoaderArgs) {
+  const widths = WIDTHS[src]?.widths;
+  if (!widths) return src;
+  const full = widths[widths.length - 1];
+  const pick = widths.find((w) => w >= width) ?? full;
+  return pick === full ? src : src.replace(/\.webp$/, `-${pick}.webp`);
 }

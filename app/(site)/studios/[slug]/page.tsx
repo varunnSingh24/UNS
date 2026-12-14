@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { StudioReviews } from "@/components/reviews/StudioReviews";
 import { StudioExperience } from "@/components/studio/StudioExperience";
+import { shareImage } from "@/lib/photos";
 import { getReviewSnapshot } from "@/lib/reviews";
 import { MIN_REVIEWS_FOR_RATING } from "@/lib/review-format";
 import { SITE } from "@/lib/site";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/studios/[slug]">)
     title: `${studio.name}, ${LOCATIONS[studio.location].name}`,
     description: `${studio.tagline} ${studio.sqft} sq ft, sleeps ${studio.maxGuests}. Book direct for the best rate and instant confirmation.`,
     alternates: { canonical: `${SITE.url}/studios/${studio.slug}` },
-    openGraph: { images: [{ url: `${studio.images[0].src}?w=1200&h=630&fit=crop&q=70` }] },
+    openGraph: { images: [{ url: shareImage(studio.images[0].src), width: 1200, height: 630 }] },
   };
 }
 

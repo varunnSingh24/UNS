@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Parallax } from "@/components/motion/Parallax";
 import { FadeUp, LineReveal } from "@/components/motion/Reveal";
 import { BlurImage } from "@/components/ui/blur-image";
-import { AMENITY_IMAGES } from "@/lib/studios";
+import { SCENES } from "@/lib/studios";
 import { safeMatchMedia } from "@/lib/safe-gsap";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,46 +16,47 @@ const PERKS = [
     title: "Hotel-grade linens",
     kicker: "Sleep",
     body: "Four-hundred-thread-count Egyptian cotton, goose-down alternative duvets and a pillow menu. Pressed, never folded from a dryer.",
-    image: AMENITY_IMAGES.linens,
-    alt: "Crisp white bed linen in soft morning light",
+    image: SCENES.linens,
+    alt: "A king bed dressed in white linen between two brass pendant lights",
   },
   {
-    title: "24 / 7 digital check-in",
+    title: "24 / 7 digital check‑in",
     kicker: "Arrive",
     body: "Your smart-lock PIN arrives on WhatsApp the morning you check in. Walk in at midnight or at noon. No desk, no queue, no paperwork.",
-    image: AMENITY_IMAGES.checkin,
-    alt: "A modern residence glowing warmly at dusk",
+    image: SCENES.arrive,
+    alt: "A warmly lit living room, ready for a late arrival",
   },
   {
     title: "300 Mbps fibre",
     kicker: "Work",
-    body: "A dedicated line in every studio with mesh coverage and a real desk. Back-up power keeps you online through monsoon outages.",
-    image: AMENITY_IMAGES.wifi,
-    alt: "A calm, minimal workspace with a large desk",
+    body: "Fast, steady Wi-Fi in every studio. Need a proper desk and an ergonomic chair? Tell us, and we'll point you to the right one.",
+    image: SCENES.work,
+    alt: "A bedroom with a desk and ergonomic chair by the window",
   },
   {
     title: "Curated interiors",
     kicker: "Live",
-    body: "Each studio is designed by a different architect-led studio, furnished with Indian craft and finished with art you'd want at home.",
-    image: AMENITY_IMAGES.interiors,
-    alt: "A beautifully composed living room with considered furniture",
+    body: "Emerald velvet in one, midnight blue in the next. Every studio has its own palette, its own art on the walls and its own mood after dark.",
+    image: SCENES.interiors,
+    alt: "A living room with a midnight-blue sofa, abstract art and lamplight",
   },
   {
     title: "Discreet housekeeping",
     kicker: "Rest",
     body: "Daily, twice-weekly or weekly, on your schedule. Fresh linen, restocked pantry and a turned-down bed, arranged around your day.",
-    image: AMENITY_IMAGES.housekeeping,
-    alt: "Soft linen curtains drifting in a breeze",
+    image: SCENES.housekeeping,
+    alt: "A freshly made bed with folded towel swans",
   },
 ];
 
 const DAY = [
-  { time: "07:00", title: "Pour-over on the terrace", image: AMENITY_IMAGES.coffee, alt: "Two cups of coffee on a wooden table" },
-  { time: "09:30", title: "Deep work, uninterrupted", image: AMENITY_IMAGES.wifi, alt: "A quiet workspace by the window" },
-  { time: "13:00", title: "Laps before lunch", image: AMENITY_IMAGES.pool, alt: "A resort pool at blue hour" },
-  { time: "17:30", title: "An hour at the spa", image: AMENITY_IMAGES.spa, alt: "Folded towels and spa essentials" },
-  { time: "19:00", title: "Golf course at dusk", image: "https://images.unsplash.com/photo-1587174486073-ae5e5cff23aa", alt: "A golf green in evening light" },
-  { time: "22:00", title: "Turned down, lights low", image: AMENITY_IMAGES.linens, alt: "A made bed with soft bedside light" },
+  { time: "07:30", title: "Coffee on the balcony", image: SCENES.balcony, alt: "Two chairs on a balcony above the trees" },
+  { time: "10:00", title: "Deep work, uninterrupted", image: SCENES.desk, alt: "A desk and ergonomic chair beside a made bed" },
+  { time: "14:00", title: "A frame after lunch", image: SCENES.snooker, alt: "A pool table and two red wingback chairs" },
+  { time: "17:30", title: "Out on the water", image: SCENES.water, alt: "A jetty and boats at sunset" },
+  { time: "18:15", title: "Last light on the greens", image: SCENES.golf, alt: "A golf green and bunker under a pink sky" },
+  { time: "19:00", title: "A swim under the palms", image: SCENES.pool, alt: "A palm-lined pool glowing at dusk" },
+  { time: "20:30", title: "City lights, lights low", image: SCENES.night, alt: "Two balcony chairs facing hills and city lights" },
 ];
 
 function PerkPanels() {

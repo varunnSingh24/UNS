@@ -34,7 +34,7 @@ export function renderConfirmationEmail(b: BookingNotice) {
       <span style="font-family:Georgia,'Times New Roman',serif;font-size:20px;letter-spacing:.32em;color:#F6F4F0;text-transform:uppercase">Urban Nova</span>
       <span style="font-size:10px;letter-spacing:.4em;color:#C8A97E;text-transform:uppercase;padding-left:8px">Stays</span>
     </td></tr>
-    <tr><td><img src="${esc(b.heroImage)}?w=1200&q=70&auto=format&fit=crop&h=600" width="600" alt="${esc(b.studioName)}" style="display:block;width:100%;height:auto;border:0"></td></tr>
+    <tr><td><img src="${esc(b.heroImage)}" width="600" alt="${esc(b.studioName)}" style="display:block;width:100%;height:auto;border:0"></td></tr>
     <tr><td style="padding:40px 40px 8px">
       <p style="margin:0 0 12px;font-size:11px;letter-spacing:.32em;color:#C8A97E;text-transform:uppercase">Reservation confirmed</p>
       <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:34px;line-height:1.15;color:#F6F4F0">${firstName}, ${esc(b.studioName)} is yours.</h1>

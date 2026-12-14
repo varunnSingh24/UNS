@@ -32,8 +32,8 @@ const DEMO_REVIEWS: Review[] = [
   demo(2, "nova-apex-01", "Sample guest B.", "Bengaluru", "business", 5, "Quiet, fast Wi-Fi, a proper desk", "Sample text for the design preview. Reviews come only from guests who completed a stay, and are published unedited.", "2026-11", { featured: true }),
   demo(3, "the-fairway-suite", "Sample guest C.", "Pune", "celebration", 4, "A weekend that felt like a resort", "Sample text for the design preview. Guests can describe what they loved, and what could be better.", "2026-10"),
   demo(4, "nova-apex-04", "Sample guest D.", "Hyderabad", "extended", 5, "Six weeks, felt like home", "Sample text for the design preview. Long stays, weekend breaks and business trips all show up here.", "2026-10", { hostReply: "Sample host reply for the design preview." , hostReplyAt: new Date().toISOString() }),
-  demo(5, "the-pavilion-studio", "Sample guest E.", "Delhi", "getaway", 5, "Spa a few steps away", "Sample text for the design preview.", "2026-09"),
-  demo(6, "nova-apex-06", "Sample guest F.", "Mumbai", "business", 4, "The terrace made the trip", "Sample text for the design preview.", "2026-09"),
+  demo(5, "the-pavilion-studio", "Sample guest E.", "Delhi", "getaway", 5, "Woke up to the trees", "Sample text for the design preview.", "2026-09"),
+  demo(6, "nova-apex-06", "Sample guest F.", "Mumbai", "business", 4, "The balcony made the trip", "Sample text for the design preview.", "2026-09"),
 ];
 
 /** Demo-mode store. Lives in process memory (survives hot reload, not restarts). */

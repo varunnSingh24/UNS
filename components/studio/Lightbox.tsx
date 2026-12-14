@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect } from "react";
 import { BlurImage } from "@/components/ui/blur-image";
+import { isSmallPhoto } from "@/lib/photos";
 import type { StudioImage } from "@/lib/studios";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +78,7 @@ export function Lightbox({
                     if (info.offset.x > 80) go(-1);
                   }}
                 >
-                  <div className="relative h-full w-full">
+                  <div className={cn("relative mx-auto h-full w-full", isSmallPhoto(img.src) && "max-w-[880px]")}>
                     <BlurImage src={img.src} alt={img.alt} fill sizes="100vw" quality={82} className="object-contain" draggable={false} />
                   </div>
                   <figcaption className="absolute inset-x-0 -bottom-1 text-center font-serif text-lg italic text-stone">{img.caption}</figcaption>
@@ -102,7 +103,7 @@ export function Lightbox({
             </button>
           </div>
 
-          <div className="no-scrollbar flex justify-center gap-2 overflow-x-auto px-5 py-5">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 py-5 [&>:first-child]:ml-auto [&>:last-child]:mr-auto">
             {images.map((im, i) => (
               <button
                 key={im.src}

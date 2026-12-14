@@ -54,7 +54,8 @@ Reviews are always real. Nothing on the live site is invented, and no sample rev
 - [ ] **Reviews:** add `CRON_SECRET` (any long random string), optionally `NEXT_PUBLIC_GOOGLE_REVIEW_URL`, and add your real team to `lib/team.ts`.
 - [ ] **Business details:** set `NEXT_PUBLIC_SITE_URL`, the concierge number and email, legal name, registered address and GSTIN.
 - [ ] **Legal review:** have a lawyer check `/legal/terms`, `/legal/privacy` and `/legal/cancellation`.
-- [ ] **Content:** replace the placeholder content (search the code for `PLACEHOLDER`): testimonials, rating, rates, studio copy and photography. After changing photos, run `npm run blur`.
+- [ ] **Content:** confirm rates, sizes, guest counts, beds and amenities for each studio in `lib/studios.ts`.
+- [ ] **Photos:** real photographs live in `photos/<place>/`. To replace one, save the original under the same name (ideally 2000px or wider) and run `npm run photos`. Most Vishal Nagar originals are only 480px wide; larger files automatically switch those pages to the full-screen layout. The Meridian and The Ardent still need bedroom, kitchen and bath photos.
 - [ ] **GST:** confirm the slabs in `lib/pricing.ts` with your accountant.
 - [ ] **Test run:** make one real booking on live keys, refund it from the Razorpay dashboard, and check that the email, WhatsApp and ops alert all arrived.
 

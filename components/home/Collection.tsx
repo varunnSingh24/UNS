@@ -16,16 +16,20 @@ const TABS: { id: LocationFilter; label: string }[] = [
   { id: "vishal-nagar", label: `Vishal Nagar (${studiosByLocation("vishal-nagar").length})` },
 ];
 
-// Editorial rhythm on a 12-column grid: wide/narrow, three-up, narrow/wide.
-const RHYTHM = [
-  { span: "md:col-span-7", aspect: "landscape" as const },
-  { span: "md:col-span-5 md:pt-28", aspect: "portrait" as const },
-  { span: "md:col-span-4", aspect: "portrait" as const },
-  { span: "md:col-span-4 md:pt-16", aspect: "portrait" as const },
-  { span: "md:col-span-4", aspect: "portrait" as const },
-  { span: "md:col-span-5", aspect: "portrait" as const },
-  { span: "md:col-span-7 md:pt-20", aspect: "landscape" as const },
-];
+// Editorial rhythm on a 12-column grid. The wide frames land on the studios with the largest photographs.
+const FRAME = {
+  wide: { span: "md:col-span-7", aspect: "landscape" as const },
+  wideLow: { span: "md:col-span-7 md:pt-20", aspect: "landscape" as const },
+  half: { span: "md:col-span-5", aspect: "portrait" as const },
+  halfLow: { span: "md:col-span-5 md:pt-28", aspect: "portrait" as const },
+  third: { span: "md:col-span-4", aspect: "portrait" as const },
+  thirdLow: { span: "md:col-span-4 md:pt-16", aspect: "portrait" as const },
+};
+const RHYTHM: Record<LocationFilter, (typeof FRAME)[keyof typeof FRAME][]> = {
+  all: [FRAME.wide, FRAME.halfLow, FRAME.third, FRAME.thirdLow, FRAME.third, FRAME.wide, FRAME.halfLow, FRAME.half, FRAME.wideLow],
+  "lodha-belmondo": [FRAME.third, FRAME.thirdLow, FRAME.third],
+  "vishal-nagar": [FRAME.third, FRAME.thirdLow, FRAME.third],
+};
 
 export function Collection({ ratings = {} }: { ratings?: Record<string, { average: number; count: number }> }) {
   const { search, setSearch, searched } = useSearch();
@@ -111,7 +115,7 @@ export function Collection({ ratings = {} }: { ratings?: Record<string, { averag
           <motion.ul layout className="grid gap-x-8 gap-y-16 md:grid-cols-12 md:gap-y-24">
             <AnimatePresence mode="popLayout">
               {ordered.map((studio, i) => {
-                const r = RHYTHM[i % RHYTHM.length];
+                const r = RHYTHM[search.location][i % RHYTHM[search.location].length];
                 return (
                   <motion.li
                     key={studio.slug}

@@ -1,3 +1,4 @@
+import { absolutePhoto } from "./photos";
 import { SITE } from "./site";
 import { LOCATIONS, STUDIOS, type Studio } from "./studios";
 
@@ -24,7 +25,7 @@ function lodging(id: keyof typeof LOCATIONS) {
     name: `Urban Nova Stays · ${loc.name}`,
     description: loc.description,
     url: SITE.url,
-    image: `${loc.cover}?w=1200&q=70`,
+    image: absolutePhoto(loc.cover),
     priceRange: priceRange(),
     // Only publish a phone number to search engines once a real one is configured.
     ...(SITE.whatsappReady ? { telephone: `+${SITE.conciergeWhatsApp}` } : {}),
@@ -56,7 +57,7 @@ export function studioStructuredData(studio: Studio, rating: { average: number; 
     name: studio.name,
     description: studio.description,
     url: `${SITE.url}/studios/${studio.slug}`,
-    image: studio.images.map((i) => `${i.src}?w=1200&q=70`),
+    image: studio.images.map((i) => absolutePhoto(i.src)),
     floorSize: { "@type": "QuantitativeValue", value: studio.sqft, unitCode: "FTK" },
     occupancy: { "@type": "QuantitativeValue", maxValue: studio.maxGuests },
     bed: studio.bed,
