@@ -3,12 +3,14 @@
 import { Mail } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useIntro } from "./IntroContext";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { SITE, whatsappLink } from "@/lib/site";
 import { getStudio } from "@/lib/studios";
 import { cn } from "@/lib/utils";
+
+const noSubscription = () => () => {};
 
 /**
  * A floating "talk to a person" button on every public page. It opens WhatsApp with a message that already
@@ -34,8 +36,12 @@ export function ConciergeChat() {
     return () => window.removeEventListener("scroll", check);
   }, [pathname]);
 
+  // Browser only. When Vercel regenerates the homepage, the server sees a different path from the browser's "/",
+  // so rendering this there caused a hydration mismatch. It fades in late anyway, so nothing is lost.
+  const inBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
+
   // On the homepage, wait for the opening sequence; elsewhere show straight away.
-  const ready = introDone || pathname !== "/";
+  const ready = inBrowser && (introDone || pathname !== "/");
 
   return (
     <AnimatePresence>
