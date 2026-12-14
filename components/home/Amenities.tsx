@@ -3,11 +3,13 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useRef } from "react";
-import { Parallax } from "@/components/motion/Parallax";
 import { FadeUp, LineReveal } from "@/components/motion/Reveal";
+import { Ambient } from "@/components/ui/ambient";
 import { BlurImage } from "@/components/ui/blur-image";
+import { photoAspect } from "@/lib/photos";
 import { SCENES } from "@/lib/studios";
 import { safeMatchMedia } from "@/lib/safe-gsap";
+import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -62,26 +64,31 @@ const DAY = [
 function PerkPanels() {
   return (
     <div className="relative">
-      {PERKS.map((p, i) => (
-        <article key={p.title} className="sticky top-0 h-[100svh] overflow-hidden border-t border-alabaster/10 bg-obsidian">
-          <Parallax className="absolute inset-0" amount={10}>
-            <BlurImage src={p.image} alt={p.alt} fill sizes="100vw" className="object-cover" />
-          </Parallax>
-          <div className="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/50 to-obsidian/10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent" />
-          <div className="container-luxe relative flex h-full flex-col justify-end pb-16 md:pb-24">
-            <div className="grid items-end gap-8 md:grid-cols-12">
-              <div className="md:col-span-7">
+      {PERKS.map((p, i) => {
+        const flip = i % 2 === 1;
+        return (
+          <article key={p.title} className="relative overflow-hidden border-t border-alabaster/10 bg-obsidian lg:sticky lg:top-0 lg:h-[100svh]">
+            <Ambient src={p.image} />
+            <div className="container-luxe relative grid h-full gap-8 pb-16 lg:grid-cols-12 lg:items-center lg:gap-14 lg:pb-6 lg:pt-[76px]">
+              <FadeUp className={cn("max-lg:-mx-[clamp(1.25rem,4vw,4rem)] lg:col-span-8", flip ? "lg:order-1" : "lg:order-2")}>
+                <div
+                  className={cn("relative w-full overflow-hidden lg:max-w-[calc((100svh-10rem)*var(--shape))]", !flip && "lg:ml-auto")}
+                  style={{ aspectRatio: photoAspect(p.image), "--shape": photoAspect(p.image) } as React.CSSProperties}
+                >
+                  <BlurImage src={p.image} alt={p.alt} fill sizes="(min-width: 1024px) 64vw, 100vw" className="object-cover" />
+                </div>
+              </FadeUp>
+              <FadeUp delay={0.1} className={cn("lg:col-span-4", flip ? "lg:order-2" : "lg:order-1")}>
                 <p className="eyebrow mb-5">
                   {String(i + 1).padStart(2, "0")} · {p.kicker}
                 </p>
-                <h3 className="font-serif text-5xl font-light leading-[0.95] md:text-8xl">{p.title}</h3>
-              </div>
-              <p className="max-w-md text-base leading-relaxed text-stone md:col-span-4 md:col-start-9">{p.body}</p>
+                <h3 className="font-serif text-[clamp(2.75rem,5.2vw,5.25rem)] font-light leading-[0.98]">{p.title}</h3>
+                <p className="mt-6 max-w-md text-base leading-relaxed text-stone">{p.body}</p>
+              </FadeUp>
             </div>
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -112,12 +119,12 @@ function DayStrip() {
 
   return (
     <div ref={section} className="relative overflow-hidden bg-obsidian md:h-[100svh]">
-      <div className="flex h-full flex-col justify-center py-24 md:py-0">
-        <div className="container-luxe mb-10 flex items-end justify-between gap-6 md:mb-14">
+      <div className="flex h-full flex-col justify-center py-24 md:pb-0 md:pt-[76px]">
+        <div className="container-luxe mb-10 flex items-end justify-between gap-6 md:mb-[clamp(1.5rem,4svh,3.5rem)]">
           <div>
             <p className="eyebrow mb-5">A day at Urban Nova</p>
             <h3 className="font-serif text-4xl font-light md:text-6xl">
-              Your schedule. <span className="serif-italic text-champagne">Our rhythm.</span>
+              Your schedule. <span className="serif-italic text-champagne max-sm:block">Our rhythm.</span>
             </h3>
           </div>
           <p className="label hidden md:block">Scroll to glide →</p>
@@ -126,23 +133,24 @@ function DayStrip() {
           ref={track}
           className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[clamp(1.25rem,4vw,4rem)] will-change-transform md:w-max md:snap-none md:gap-6 md:overflow-visible"
         >
-          {DAY.map((d, i) => (
-            <figure key={d.time} className="group relative h-[58svh] w-[78vw] shrink-0 snap-start overflow-hidden md:h-[60svh] md:w-[34vw]">
-              <BlurImage
-                src={d.image}
-                alt={d.alt}
-                fill
-                sizes="(min-width: 768px) 34vw, 78vw"
-                className="object-cover transition-transform duration-[1600ms] ease-luxe group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/10 to-transparent" />
-              <figcaption className="absolute inset-x-0 bottom-0 p-6">
-                <p className="font-serif text-5xl font-light text-champagne md:text-6xl">{d.time}</p>
-                <p className="mt-2 text-sm uppercase tracking-[0.2em] text-alabaster/85">{d.title}</p>
+          {DAY.map((d) => (
+            <figure key={d.time} className="group shrink-0 snap-start">
+              <div
+                className="relative h-[68vw] max-w-[84vw] overflow-hidden bg-obsidian-2 md:h-[48svh] md:max-w-none"
+                style={{ aspectRatio: photoAspect(d.image) }}
+              >
+                <BlurImage
+                  src={d.image}
+                  alt={d.alt}
+                  fill
+                  sizes="(min-width: 768px) 56vw, 84vw"
+                  className="object-cover transition-transform duration-[1600ms] ease-luxe group-hover:scale-[1.03]"
+                />
+              </div>
+              <figcaption className="mt-5 w-0 min-w-full">
+                <p className="font-serif text-4xl font-light leading-none text-champagne md:text-5xl">{d.time}</p>
+                <p className="mt-2.5 text-xs uppercase tracking-[0.2em] text-alabaster/85">{d.title}</p>
               </figcaption>
-              <span className="absolute right-5 top-5 text-xs tracking-[0.2em] text-alabaster/60">
-                {String(i + 1).padStart(2, "0")}
-              </span>
             </figure>
           ))}
           <div className="flex w-[60vw] shrink-0 items-center md:w-[26vw]">

@@ -67,10 +67,10 @@ export function LineReveal({
   return (
     <Tag id={id} className={className} initial={reduce ? false : "hidden"} {...trigger}>
       {lines.map((line, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.08em]">
+        <span key={i} className="-mb-[0.14em] block overflow-hidden pb-[0.22em]">
           <motion.span
             className={cn("block", lineClassName)}
-            variants={{ hidden: { y: "110%" }, show: { y: "0%" } }}
+            variants={{ hidden: { y: "130%" }, show: { y: "0%" } }}
             transition={{ duration: 1.2, ease, delay: delay + i * 0.09 }}
           >
             {line}

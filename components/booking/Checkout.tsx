@@ -62,7 +62,7 @@ export function Checkout({ studio }: { studio: Studio }) {
   const [busy, setBusy] = useState(false);
   const [mockOrder, setMockOrder] = useState<OrderResponse | null>(null);
   const [result, setResult] = useState<ConfirmResponse | null>(null);
-  const { isRangeAvailable, refresh: refreshAvailability } = useAvailability();
+  const { ready, isRangeAvailable, refresh: refreshAvailability } = useAvailability();
   // The order (and 15-minute hold) opened by this checkout, if any.
   const [held, setHeld] = useState<{ orderId: string; key: string } | null>(null);
   const stayKey = `${range.checkIn}|${range.checkOut}|${guests}`;
@@ -105,6 +105,14 @@ export function Checkout({ studio }: { studio: Studio }) {
   // Our own hold shows up as occupied in live availability, so it counts as free for us.
   const available = complete && (held?.key === stayKey || isRangeAvailable(studio.slug, range.checkIn!, range.checkOut!));
   const quote = useMemo(() => (available ? quoteStay(studio, range.checkIn!, range.checkOut!) : null), [available, studio, range]);
+
+  // A saved or shared link can carry nights that have since been taken: go back to the calendar and say so.
+  useEffect(() => {
+    if (!ready || !complete || available || step === 0 || busy || result) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reacting to live availability
+    setStep(0);
+    toast.error("Those nights are no longer free", { description: "Please choose new dates to continue." });
+  }, [ready, complete, available, step, busy, result]);
 
   function update<K extends keyof GuestDetailsInput>(key: K, value: GuestDetailsInput[K]) {
     setGuest((g) => ({ ...g, [key]: value }));
@@ -414,9 +422,8 @@ export function Checkout({ studio }: { studio: Studio }) {
         {/* Sticky summary */}
         <aside className="lg:col-span-5" aria-label="Booking summary">
           <div className="border border-alabaster/10 bg-obsidian-2 lg:sticky lg:top-28">
-            <div className="relative aspect-[16/10]">
+            <div className="relative aspect-[4/3]">
               <BlurImage src={studio.images[0].src} alt={studio.images[0].alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-obsidian-2 via-transparent to-transparent" />
             </div>
             <div className="p-6 md:p-8">
               <p className="label">{studio.code} · {loc.name}</p>

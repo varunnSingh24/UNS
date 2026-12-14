@@ -1,19 +1,16 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
 import { useLenis } from "@/components/layout/SmoothScroll";
 import { useSearch } from "@/components/layout/SearchContext";
+import { ClipReveal } from "@/components/motion/ClipReveal";
 import { FadeUp, LineReveal } from "@/components/motion/Reveal";
 import { BlurImage } from "@/components/ui/blur-image";
 import { LOCATIONS, studiosByLocation, type LocationId } from "@/lib/studios";
-import { cn } from "@/lib/utils";
 
 const ORDER: LocationId[] = ["lodha-belmondo", "vishal-nagar"];
 
 export function DualLocation() {
-  const [active, setActive] = useState<LocationId | null>(null);
   const { setSearch } = useSearch();
   const lenis = useLenis();
 
@@ -41,87 +38,52 @@ export function DualLocation() {
         </FadeUp>
       </div>
 
-      <div className="flex h-auto flex-col gap-2 px-2 md:h-[82vh] md:min-h-[620px] md:flex-row md:px-[clamp(1.25rem,4vw,4rem)]">
-        {ORDER.map((id, i) => {
+      <div className="container-luxe grid gap-x-8 gap-y-20 md:grid-cols-2 lg:gap-x-12">
+        {ORDER.map((id) => {
           const loc = LOCATIONS[id];
           const count = studiosByLocation(id).length;
-          const isActive = active === id;
-          const dimmed = active !== null && !isActive;
           return (
-            <motion.article
-              key={id}
-              layout
-              onMouseEnter={() => setActive(id)}
-              onMouseLeave={() => setActive(null)}
-              onFocus={() => setActive(id)}
-              onClick={() => explore(id)}
-              data-cursor="Explore"
-              transition={{ layout: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } }}
-              className={cn(
-                "group relative h-[78vh] min-h-[540px] overflow-hidden md:h-auto",
-                isActive ? "md:flex-[1.65]" : "md:flex-1"
-              )}
-            >
-              <BlurImage
-                src={loc.cover}
-                alt={loc.coverAlt}
-                fill
-                sizes="(min-width: 768px) 62vw, 100vw"
-                className={cn(
-                  "object-cover transition-[transform,filter] duration-[1600ms] ease-luxe",
-                  isActive ? "scale-105" : "scale-100",
-                  dimmed && "brightness-[0.55] grayscale-[40%]"
-                )}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-obsidian/10" />
+            <article key={id} onClick={() => explore(id)} data-cursor="Explore" className="group flex cursor-pointer flex-col">
+              <ClipReveal className="aspect-[4/3] w-full max-md:-mx-[clamp(1.25rem,4vw,4rem)] max-md:w-auto">
+                <BlurImage
+                  src={loc.cover}
+                  alt={loc.coverAlt}
+                  fill
+                  sizes="(min-width: 768px) 48vw, 100vw"
+                  className="object-cover transition-transform duration-[1600ms] ease-luxe group-hover:scale-[1.03]"
+                />
+              </ClipReveal>
 
-              <div className="absolute inset-x-0 top-0 flex items-start justify-between p-6 md:p-10">
+              <div className="mt-7 flex items-center justify-between gap-6">
                 <span className="eyebrow">{loc.persona}</span>
-                <span className="font-serif text-6xl font-light leading-none text-alabaster/15 md:text-8xl">0{i + 1}</span>
+                <span className="label text-right">{id === "lodha-belmondo" ? "West Pune" : "Near Baner"}</span>
               </div>
-
-              <div className="absolute inset-x-0 bottom-0 p-6 md:p-10">
-                <p className="label mb-3">
-                  {count} studio{count > 1 ? "s" : ""} · {id === "lodha-belmondo" ? "Expressway, West Pune" : "Pimple Nilakh, near Baner"}
-                </p>
-                <h3 className="font-serif text-5xl font-light leading-none md:text-7xl">{loc.name}</h3>
-                <p className="mt-4 max-w-md font-serif text-xl font-light italic text-champagne-soft">{loc.headline}</p>
-
-                <AnimatePresence initial={false}>
-                  {(isActive || active === null) && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className={cn("mt-5 max-w-lg text-sm leading-relaxed text-stone", !isActive && "md:hidden")}>{loc.description}</p>
-                      <ul className={cn("mt-6 grid max-w-lg grid-cols-2 gap-x-6 gap-y-3 border-t border-alabaster/15 pt-5", !isActive && "md:hidden")}>
-                        {loc.proximity.map((p) => (
-                          <li key={p.label} className="flex items-baseline justify-between gap-3 text-xs">
-                            <span className="text-stone">{p.label}</span>
-                            <span className="font-medium tracking-wider text-champagne">{p.time}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <button
-                  type="button"
-                  onClick={() => explore(id)}
-                  className="mt-8 inline-flex items-center gap-3 text-[0.7rem] font-medium uppercase tracking-[0.24em] text-alabaster"
-                >
-                  <span className="relative">
-                    View {count} studios
-                    <span className="absolute inset-x-0 -bottom-1 h-px bg-champagne" />
-                  </span>
-                  <ArrowRight className="size-4 text-champagne transition-transform duration-500 group-hover:translate-x-1.5" strokeWidth={1.25} />
-                </button>
-              </div>
-            </motion.article>
+              <h3 className="mt-4 font-serif text-[clamp(2.75rem,5vw,4.5rem)] font-light leading-none transition-colors duration-500 group-hover:text-champagne-soft">{loc.name}</h3>
+              <p className="mt-4 font-serif text-xl font-light italic text-champagne-soft md:text-2xl">{loc.headline}</p>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-stone">{loc.description}</p>
+              <ul className="mb-8 mt-6 grid gap-x-8 gap-y-3 border-t border-alabaster/10 pt-6 sm:grid-cols-2">
+                {loc.proximity.map((p) => (
+                  <li key={p.label} className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="text-stone">{p.label}</span>
+                    <span className="shrink-0 font-medium tracking-wider text-champagne">{p.time}</span>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  explore(id);
+                }}
+                className="mt-auto inline-flex w-fit items-center gap-3 py-2 text-[0.7rem] font-medium uppercase tracking-[0.24em] text-alabaster"
+              >
+                <span className="relative">
+                  View {count} studios
+                  <span className="absolute inset-x-0 -bottom-1 h-px bg-champagne" />
+                </span>
+                <ArrowRight className="size-4 text-champagne transition-transform duration-500 group-hover:translate-x-1.5" strokeWidth={1.25} />
+              </button>
+            </article>
           );
         })}
       </div>

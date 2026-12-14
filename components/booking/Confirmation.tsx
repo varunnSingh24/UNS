@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { WhatsAppIcon } from "@/components/layout/WhatsAppIcon";
+import { Ambient } from "@/components/ui/ambient";
 import { BlurImage } from "@/components/ui/blur-image";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -83,24 +84,29 @@ export function Confirmation({ booking, studio, guestEmail }: { booking: Confirm
 
   return (
     <div className="relative">
-      <div className="absolute inset-x-0 top-0 h-[70svh] overflow-hidden">
-        <motion.div className="absolute inset-0" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease }}>
-          <BlurImage src={studio.images[0].src} alt="" fill preload sizes="100vw" className="object-cover opacity-40" />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-b from-obsidian/40 to-obsidian" />
-      </div>
+      <Ambient src={studio.images[0].src} className="h-[90svh]" />
 
-      <div className="container-luxe relative pb-24 pt-36 md:pt-44">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease }} className="max-w-3xl">
-          <span className="mb-8 grid size-14 place-items-center border border-champagne text-champagne">
-            <Check className="size-6" strokeWidth={1.25} />
-          </span>
-          <p className="eyebrow mb-5">Reservation confirmed</p>
-          <h1 className="font-serif text-display font-light">{booking.studioName} is yours.</h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-stone">
-            Your confirmation is on its way to {guestEmail} and your WhatsApp. Your smart-lock PIN follows on the morning of arrival.
-          </p>
-        </motion.div>
+      <div className="container-luxe relative pb-24 pt-32 md:pt-36">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease }} className="lg:col-span-6">
+            <span className="mb-8 grid size-14 place-items-center border border-champagne text-champagne">
+              <Check className="size-6" strokeWidth={1.25} />
+            </span>
+            <p className="eyebrow mb-5">Reservation confirmed</p>
+            <h1 className="font-serif text-headline font-light">{booking.studioName} is yours.</h1>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-stone">
+              Your confirmation is on its way to {guestEmail} and your WhatsApp. Your smart-lock PIN follows on the morning of arrival.
+            </p>
+          </motion.div>
+          <motion.div
+            className="relative aspect-[4/3] overflow-hidden lg:col-span-6"
+            initial={{ opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.6, ease }}
+          >
+            <BlurImage src={studio.images[0].src} alt={studio.images[0].alt} fill preload sizes="(min-width: 1024px) 48vw, 100vw" className="object-cover" />
+          </motion.div>
+        </div>
 
         <div className="mt-16 grid gap-10 lg:grid-cols-12">
           <motion.section

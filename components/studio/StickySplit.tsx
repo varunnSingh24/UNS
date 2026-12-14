@@ -5,29 +5,28 @@ import { useEffect, useRef, useState } from "react";
 import { ClipReveal } from "@/components/motion/ClipReveal";
 import { BlurImage } from "@/components/ui/blur-image";
 import type { StudioImage } from "@/lib/studios";
-import { isPortrait, isSmallPhoto } from "@/lib/photos";
+import { isPortrait, isSmallPhoto, photoAspect } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
+type Cell = { img: StudioImage; index: number };
+
 /**
- * Large photos take the full column. Small ones sit two-up so they stay crisp,
- * except the opening photo and any left without a partner.
+ * Rows for the gallery. Landscape photos get a row of their own; portrait and low-resolution ones share
+ * a row, each as wide as its own shape asks for, so heights line up and nothing is ever cropped.
  */
-function layout(images: StudioImage[]) {
-  const cells: { half: boolean; tall: boolean }[] = [];
+function toRows(images: StudioImage[]): Cell[][] {
+  const share = (img: StudioImage, i: number) => i > 0 && (isPortrait(img.src) || isSmallPhoto(img.src));
+  const rows: Cell[][] = [];
   for (let i = 0; i < images.length; i++) {
-    const tall = isPortrait(images[i].src);
-    const next = images[i + 1];
-    if (i > 0 && next && isSmallPhoto(images[i].src) && isSmallPhoto(next.src)) {
-      const pairTall = tall || isPortrait(next.src);
-      cells.push({ half: true, tall: pairTall }, { half: true, tall: pairTall });
-      i++;
-    } else cells.push({ half: false, tall });
+    const row: Cell[] = [{ img: images[i], index: i }];
+    if (share(images[i], i) && images[i + 1]) row.push({ img: images[i + 1], index: ++i });
+    rows.push(row);
   }
-  return cells;
+  return rows;
 }
 
 /**
- * Split screen: a sticky information panel on one side, a vertical full-bleed
+ * Split screen: a sticky information panel on one side, a vertical
  * gallery on the other. The panel receives the index of the photo in view.
  */
 export function StickySplit({
@@ -45,7 +44,7 @@ export function StickySplit({
 }) {
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLElement | null)[]>([]);
-  const cells = layout(images);
+  const rows = toRows(images);
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -72,46 +71,48 @@ export function StickySplit({
         {renderPanel(active)}
       </div>
 
-      <div className={cn("grid content-start gap-4 md:col-span-7 md:grid-cols-2 md:gap-6", reverse && "md:order-1 md:col-start-1 md:row-start-1")}>
-        {images.map((img, i) => (
-          <figure
-            key={img.src}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            data-index={i}
-            className={cn("group relative", !cells[i].half && "md:col-span-2")}
-          >
-            <ClipReveal
-              direction={i % 2 ? "left" : "up"}
-              className={cn(
-                "w-full",
-                isPortrait(img.src) ? "aspect-[4/5]" : "aspect-[4/3]",
-                cells[i].half ? (cells[i].tall ? "md:aspect-[4/5]" : "md:aspect-[4/3]") : cells[i].tall ? "md:aspect-auto md:h-[86svh]" : "md:aspect-[5/4]"
-              )}
-            >
-              <BlurImage src={img.src} alt={img.alt} fill sizes={cells[i].half ? "(min-width: 768px) 29vw, 100vw" : "(min-width: 768px) 58vw, 100vw"} className="object-cover" />
-            </ClipReveal>
-            {onOpen && (
-              <button
-                type="button"
-                onClick={() => onOpen(i)}
-                data-cursor="Expand"
-                className="absolute inset-0 z-10 cursor-zoom-in"
-                aria-label={`Open full-screen: ${img.caption}`}
+      <div className={cn("flex flex-col gap-8 md:col-span-7 md:gap-9", reverse && "md:order-1 md:col-start-1 md:row-start-1")}>
+        {rows.map((row) => (
+          <div key={row[0].index} className="flex gap-x-5 gap-y-8 max-md:flex-col md:gap-x-6">
+            {row.map(({ img, index: i }) => (
+              <figure
+                key={img.src}
+                ref={(el) => {
+                  refs.current[i] = el;
+                }}
+                data-index={i}
+                className="group relative min-w-0 md:basis-0"
+                style={{ flexGrow: photoAspect(img.src) }}
               >
-                <span className="glass absolute right-4 top-4 grid size-11 place-items-center opacity-0 transition-opacity duration-500 group-hover:opacity-100 max-md:opacity-100">
-                  <Expand className="size-4" strokeWidth={1.25} />
-                </span>
-              </button>
-            )}
-            <figcaption className="mt-3 flex items-baseline justify-between text-xs text-ash md:absolute md:inset-x-0 md:bottom-0 md:m-0 md:bg-gradient-to-t md:from-obsidian/80 md:to-transparent md:p-5 md:pt-16 md:text-alabaster/80">
-              <span className="font-serif text-base italic md:text-lg">{img.caption}</span>
-              <span className="tracking-[0.2em]">
-                {String(i + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
-              </span>
-            </figcaption>
-          </figure>
+                <div className="relative w-full" style={{ aspectRatio: photoAspect(img.src) }}>
+                  <ClipReveal direction={i % 2 ? "left" : "up"} className="h-full w-full">
+                    <BlurImage src={img.src} alt={img.alt} fill sizes={row.length > 1 ? "(min-width: 768px) 34vw, 100vw" : "(min-width: 768px) 58vw, 100vw"} className="object-cover" />
+                  </ClipReveal>
+                  {onOpen && (
+                    <button
+                      type="button"
+                      onClick={() => onOpen(i)}
+                      data-cursor="Expand"
+                      className="absolute inset-0 z-10 cursor-zoom-in"
+                      aria-label={`Open full-screen: ${img.caption}`}
+                    >
+                      <span className="absolute right-3 top-3 grid size-10 place-items-center bg-obsidian/85 opacity-0 transition-opacity duration-500 group-hover:opacity-100 max-md:opacity-100">
+                        <Expand className="size-4" strokeWidth={1.25} />
+                      </span>
+                    </button>
+                  )}
+                </div>
+                <figcaption className="mt-3 flex items-baseline justify-between gap-4 text-xs text-ash">
+                  <span className="font-serif text-lg italic leading-snug text-stone">{img.caption}</span>
+                  {row.length === 1 && (
+                    <span className="shrink-0 tracking-[0.2em]">
+                      {String(i + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
+                    </span>
+                  )}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         ))}
       </div>
     </div>

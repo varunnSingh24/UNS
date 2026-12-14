@@ -18,12 +18,12 @@ const TABS: { id: LocationFilter; label: string }[] = [
 
 // Editorial rhythm on a 12-column grid. The wide frames land on the studios with the largest photographs.
 const FRAME = {
-  wide: { span: "md:col-span-7", aspect: "landscape" as const },
-  wideLow: { span: "md:col-span-7 md:pt-20", aspect: "landscape" as const },
-  half: { span: "md:col-span-5", aspect: "portrait" as const },
-  halfLow: { span: "md:col-span-5 md:pt-28", aspect: "portrait" as const },
-  third: { span: "md:col-span-4", aspect: "portrait" as const },
-  thirdLow: { span: "md:col-span-4 md:pt-16", aspect: "portrait" as const },
+  wide: { span: "md:col-span-7", wide: true },
+  wideLow: { span: "md:col-span-7 md:pt-20", wide: true },
+  half: { span: "md:col-span-5", wide: false },
+  halfLow: { span: "md:col-span-5 md:pt-28", wide: false },
+  third: { span: "md:col-span-4", wide: false },
+  thirdLow: { span: "md:col-span-4 md:pt-16", wide: false },
 };
 const RHYTHM: Record<LocationFilter, (typeof FRAME)[keyof typeof FRAME][]> = {
   all: [FRAME.wide, FRAME.halfLow, FRAME.third, FRAME.thirdLow, FRAME.third, FRAME.wide, FRAME.halfLow, FRAME.half, FRAME.wideLow],
@@ -126,7 +126,7 @@ export function Collection({ ratings = {} }: { ratings?: Record<string, { averag
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 4) * 0.05 }}
                     className={r.span}
                   >
-                    <StudioCard studio={studio} aspect={r.aspect} availability={availability(studio.slug, studio.maxGuests)} rating={ratings[studio.slug]} />
+                    <StudioCard studio={studio} wide={r.wide} availability={availability(studio.slug, studio.maxGuests)} rating={ratings[studio.slug]} />
                   </motion.li>
                 );
               })}

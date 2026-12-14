@@ -39,7 +39,7 @@ export function Nav() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color,backdrop-filter] duration-700 ease-luxe",
-          scrolled ? "glass border-x-0 border-t-0" : "border-b border-transparent bg-transparent"
+          scrolled ? "border-b border-alabaster/10 bg-obsidian/95 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
         )}
       >
         <nav aria-label="Primary" className="container-luxe flex h-[76px] items-center justify-between gap-6">
