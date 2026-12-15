@@ -10,7 +10,7 @@ import type { BookingNotice } from "./notify/types";
 import { renderWhatsAppText, sendWhatsAppConfirmation } from "./notify/whatsapp";
 import { razorpayEnabled, refundPayment } from "./payments/razorpay";
 import { shareImage } from "./photos";
-import { quoteStay } from "./pricing";
+import { quoteStay, type Pricing } from "./pricing";
 import { getStore, StayUnavailableError, type Booking } from "./store";
 import { getStudio, LOCATIONS } from "./studios";
 import { formatINR } from "./utils";
@@ -27,7 +27,7 @@ export class BookingError extends Error {
 }
 
 /** Validates a stay against house rules and re-prices it server-side. Inventory is checked by the store. */
-export function resolveStay(stay: StayDetails) {
+export function resolveStay(stay: StayDetails, pricing: Pricing) {
   const studio = getStudio(stay.studioSlug);
   if (!studio) throw new BookingError("That residence no longer exists.", 404);
 
@@ -44,7 +44,7 @@ export function resolveStay(stay: StayDetails) {
   if (DEMO_MODE && !demoRangeFree(studio.slug, stay.checkIn, stay.checkOut))
     throw new BookingError("Those dates were just taken. Please choose another stay.", 409);
 
-  return { studio, location: LOCATIONS[studio.location], nights, quote: quoteStay(studio, stay.checkIn, stay.checkOut) };
+  return { studio, location: LOCATIONS[studio.location], nights, quote: quoteStay(pricing, studio.slug, stay.checkIn, stay.checkOut) };
 }
 
 /** Which payment path checkout uses right now. */
@@ -84,6 +84,7 @@ export function toNotice(b: Booking): BookingNotice {
     total: b.total,
     paymentId: b.paymentId ?? "",
     paymentProvider: b.paymentProvider,
+    paymentMethod: b.paymentMethod,
     specialRequests: b.specialRequests,
     heroImage: shareImage(studio.images[0].src),
   };

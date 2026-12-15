@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { Empty, PageHeader, StatusBadge, stayLabel, studioLabel, studioSub } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -27,6 +27,10 @@ export default async function AdminBookings({ searchParams }: PageProps<"/admin/
   return (
     <>
       <PageHeader eyebrow="Reservations" title="Bookings">
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+        <Link href="/admin/bookings/new" className="inline-flex h-11 items-center gap-2 bg-champagne px-5 text-[0.68rem] font-medium uppercase tracking-[0.2em] text-obsidian transition-colors hover:bg-champagne-soft">
+          <Plus className="size-4" strokeWidth={1.5} /> Add a booking
+        </Link>
         <form className="relative w-full sm:w-80" role="search">
           <input type="hidden" name="view" value={view} />
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash" strokeWidth={1.5} />
@@ -38,6 +42,7 @@ export default async function AdminBookings({ searchParams }: PageProps<"/admin/
             className="w-full border border-alabaster/15 bg-transparent py-2.5 pl-10 pr-3 text-sm outline-none transition-colors placeholder:text-ash focus:border-champagne"
           />
         </form>
+        </div>
       </PageHeader>
 
       <nav aria-label="Booking views" className="no-scrollbar mb-6 flex gap-1 overflow-x-auto border-b border-alabaster/10">
@@ -77,7 +82,7 @@ export default async function AdminBookings({ searchParams }: PageProps<"/admin/
                   <td className="py-4 pr-4">
                     <Link href={`/admin/bookings/${encodeURIComponent(b.orderId)}`} className="block group-hover:text-champagne">
                       {b.guestName}
-                      <span className="block text-xs text-ash">{b.guestEmail}</span>
+                      <span className="block text-xs text-ash">{b.paymentProvider === "manual" ? `Added in admin · ${b.paymentMethod ?? ""}` : b.guestEmail}</span>
                     </Link>
                   </td>
                   <td className="py-4 pr-4">

@@ -5,6 +5,7 @@ import { SITE, whatsappLink } from "../site";
 import { formatINR } from "../utils";
 import type { BookingNotice } from "./types";
 import type { NotificationStatus } from "../booking-schema";
+import { paymentWords } from "./payment";
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -67,11 +68,11 @@ export function renderConfirmationEmail(b: BookingNotice) {
         ${row(`${b.nights} night${b.nights > 1 ? "s" : ""}`, formatINR(b.subtotal))}
         ${row("GST", formatINR(b.gst))}
         <tr>
-          <td style="padding:14px 0;color:#F6F4F0;font-size:13px;letter-spacing:.14em;text-transform:uppercase">Total paid</td>
+          <td style="padding:14px 0;color:#F6F4F0;font-size:13px;letter-spacing:.14em;text-transform:uppercase">${paymentWords(b).totalLabel}</td>
           <td style="padding:14px 0;color:#C8A97E;font-family:Georgia,serif;font-size:24px;text-align:right">${formatINR(b.total)}</td>
         </tr>
       </table>
-      <p style="margin:4px 0 0;font-size:12px;color:#6f6b65">Payment ID ${esc(b.paymentId)}${b.paymentProvider === "mock" ? " (test mode)" : " via Razorpay"}. No hidden fees, ever.</p>
+      <p style="margin:4px 0 0;font-size:12px;color:#6f6b65">${esc(paymentWords(b).note)} No hidden fees, ever.</p>
     </td></tr>
     <tr><td style="padding:40px;border-top:1px solid #232325;margin-top:36px">
       <p style="margin:0;font-size:13px;line-height:1.7;color:#9b968e">Questions before you arrive? Reply to this email or message your concierge on WhatsApp, any hour.</p>
@@ -92,7 +93,7 @@ export function renderConfirmationText(b: BookingNotice) {
     `Check-in: ${formatLong(b.checkIn)} from ${SITE.checkInTime}`,
     `Check-out: ${formatLong(b.checkOut)} by ${SITE.checkOutTime}`,
     `Guests: ${b.guests}`,
-    `Total paid: ${formatINR(b.total)} (payment ${b.paymentId})`,
+    `${paymentWords(b).totalLabel}: ${formatINR(b.total)}. ${paymentWords(b).note}`,
     ``,
     `Directions: ${b.mapsUrl}`,
     `Concierge: ${SITE.conciergeEmail}`,

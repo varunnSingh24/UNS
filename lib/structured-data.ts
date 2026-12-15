@@ -1,10 +1,12 @@
 import { absolutePhoto } from "./photos";
+import { fromRate, rateCard, type Pricing } from "./pricing";
 import { SITE } from "./site";
 import { LOCATIONS, STUDIOS, type Studio } from "./studios";
 
-const priceRange = () => {
-  const rates = STUDIOS.map((s) => s.rate);
-  return `₹${Math.min(...rates).toLocaleString("en-IN")}–₹${Math.max(...rates).toLocaleString("en-IN")} per night`;
+const priceRange = (pricing: Pricing) => {
+  const low = Math.min(...STUDIOS.map((s) => fromRate(pricing, s.slug)));
+  const high = Math.max(...STUDIOS.map((s) => Math.max(rateCard(pricing, s.slug).rate, rateCard(pricing, s.slug).weekendRate)));
+  return `₹${low.toLocaleString("en-IN")}–₹${high.toLocaleString("en-IN")} per night`;
 };
 
 // Ratings in structured data come only from real, published, verified reviews.
@@ -17,7 +19,7 @@ const aggregate = (r: { average: number; count: number }) => ({
 });
 const withRating = <T extends Record<string, unknown>>(node: T, r: { average: number; count: number } | null) => (r ? { ...node, aggregateRating: aggregate(r) } : node);
 
-function lodging(id: keyof typeof LOCATIONS) {
+function lodging(id: keyof typeof LOCATIONS, pricing: Pricing) {
   const loc = LOCATIONS[id];
   return {
     "@type": "LodgingBusiness",
@@ -26,7 +28,7 @@ function lodging(id: keyof typeof LOCATIONS) {
     description: loc.description,
     url: SITE.url,
     image: absolutePhoto(loc.cover),
-    priceRange: priceRange(),
+    priceRange: priceRange(pricing),
     // Only publish a phone number to search engines once a real one is configured.
     ...(SITE.whatsappReady ? { telephone: `+${SITE.conciergeWhatsApp}` } : {}),
     email: SITE.conciergeEmail,
@@ -38,19 +40,20 @@ function lodging(id: keyof typeof LOCATIONS) {
   };
 }
 
-export function homeStructuredData(rating: { average: number; count: number } | null = null) {
+export function homeStructuredData(pricing: Pricing, rating: { average: number; count: number } | null = null) {
   return {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, legalName: SITE.legalName, url: SITE.url, logo: `${SITE.url}/apple-icon.png`, email: SITE.conciergeEmail },
       { "@type": "WebSite", "@id": `${SITE.url}/#website`, name: SITE.name, url: SITE.url, publisher: { "@id": `${SITE.url}/#org` } },
-      withRating(lodging("lodha-belmondo"), rating),
-      withRating(lodging("vishal-nagar"), rating),
+      withRating(lodging("lodha-belmondo", pricing), rating),
+      withRating(lodging("vishal-nagar", pricing), rating),
     ],
   };
 }
 
-export function studioStructuredData(studio: Studio, rating: { average: number; count: number } | null = null) {
+export function studioStructuredData(studio: Studio, pricing: Pricing, rating: { average: number; count: number } | null = null) {
+  const price = fromRate(pricing, studio.slug);
   return {
     "@context": "https://schema.org",
     "@type": "HotelRoom",
@@ -67,8 +70,8 @@ export function studioStructuredData(studio: Studio, rating: { average: number; 
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
-      price: studio.rate,
-      priceSpecification: { "@type": "UnitPriceSpecification", price: studio.rate, priceCurrency: "INR", unitText: "night", valueAddedTaxIncluded: false },
+      price,
+      priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "INR", unitText: "night", valueAddedTaxIncluded: false },
       availability: "https://schema.org/InStock",
       url: `${SITE.url}/book/${studio.slug}`,
     },

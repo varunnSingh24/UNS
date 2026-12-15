@@ -1,9 +1,11 @@
 import { BookingError, paymentMode, resolveStay } from "@/lib/booking-server";
 import { orderRequestSchema } from "@/lib/booking-schema";
 import { HOLD_MINUTES } from "@/lib/config";
+import { loadPricing } from "@/lib/prices";
 import { createOrder, razorpayKeyId } from "@/lib/payments/razorpay";
 import { rateLimited } from "@/lib/rate-limit";
 import { getStore, NotConfiguredError, StayUnavailableError } from "@/lib/store";
+import { formatINR } from "@/lib/utils";
 
 const UNAVAILABLE = "Online booking is being set up. Please message our concierge on WhatsApp to reserve.";
 
@@ -19,7 +21,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: parsed.error.issues[0]?.message ?? "Please review your details." }, { status: 400 });
   }
-  const { stay, guest, releaseOrderId } = parsed.data;
+  const { stay, guest, releaseOrderId, expectedTotal } = parsed.data;
 
   const mode = paymentMode();
   if (!mode) {
@@ -28,7 +30,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { studio, quote } = resolveStay(stay);
+    // Today's prices, straight from the database: never a cached or default copy.
+    const { studio, quote } = resolveStay(stay, await loadPricing({ strict: true }));
+    if (expectedTotal !== undefined && expectedTotal !== quote.total) {
+      return Response.json(
+        { code: "price_changed", total: quote.total, error: `The total for these nights is now ${formatINR(quote.total)}. Please check it and pay again.` },
+        { status: 409 }
+      );
+    }
     const store = getStore();
     if (releaseOrderId) await store.release(releaseOrderId);
 

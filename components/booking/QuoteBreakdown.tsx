@@ -3,12 +3,20 @@ import type { Quote } from "@/lib/pricing";
 import { cn, formatINR } from "@/lib/utils";
 
 export function QuoteBreakdown({ quote, className, compact = false }: { quote: Quote; className?: string; compact?: boolean }) {
-  const weekendNights = quote.nights.filter((n) => n.weekend);
-  const weekdayNights = quote.nights.filter((n) => !n.weekend);
-  const groups = [
-    weekdayNights.length && { label: `${formatINR(weekdayNights[0].rate)} × ${weekdayNights.length} night${weekdayNights.length > 1 ? "s" : ""}`, amount: weekdayNights.reduce((s, n) => s + n.rate, 0) },
-    weekendNights.length && { label: `${formatINR(weekendNights[0].rate)} × ${weekendNights.length} weekend night${weekendNights.length > 1 ? "s" : ""}`, amount: weekendNights.reduce((s, n) => s + n.rate, 0) },
-  ].filter(Boolean) as { label: string; amount: number }[];
+  // One line per price: "₹14,500 × 2 nights", "₹16,700 × 1 weekend night", "₹22,000 × 2 nights · Diwali".
+  const byPrice = new Map<string, { rate: number; count: number; kind: string }>();
+  for (const n of quote.nights) {
+    const kind = n.special ?? (n.weekend ? "weekend" : "");
+    const key = `${n.rate}|${kind}`;
+    const g = byPrice.get(key) ?? { rate: n.rate, count: 0, kind };
+    g.count++;
+    byPrice.set(key, g);
+  }
+  const groups = [...byPrice.values()].map((g) => {
+    const nights = `${g.kind === "weekend" ? "weekend " : ""}night${g.count > 1 ? "s" : ""}`;
+    const tag = g.kind && g.kind !== "weekend" ? ` · ${g.kind}` : "";
+    return { label: `${formatINR(g.rate)} × ${g.count} ${nights}${tag}`, amount: g.rate * g.count };
+  });
   const gstRates = [...new Set(quote.nights.map((n) => Math.round(n.gstRate * 100)))].join(" / ");
 
   return (

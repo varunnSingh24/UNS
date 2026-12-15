@@ -89,3 +89,32 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 
 CREATE INDEX IF NOT EXISTS reviews_studio_idx ON reviews (studio_slug, created_at DESC) WHERE status = 'published';
+
+-- v4 · prices set in the admin, and bookings taken by phone or WhatsApp
+-- Each studio's nightly price before GST. Studios without a row use the defaults in lib/studios.ts.
+CREATE TABLE IF NOT EXISTS studio_rates (
+  studio_slug   text        PRIMARY KEY,
+  rate          integer     NOT NULL CHECK (rate > 0),          -- Sunday to Thursday nights, INR
+  weekend_rate  integer     NOT NULL CHECK (weekend_rate > 0),  -- Friday and Saturday nights, INR
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- Special prices for chosen dates (festivals, long weekends, quiet weeks).
+CREATE TABLE IF NOT EXISTS special_rates (
+  id           bigserial   PRIMARY KEY,
+  studio_slug  text,                                            -- NULL = every studio
+  check_in     date        NOT NULL,                            -- first night
+  check_out    date        NOT NULL,                            -- morning after the last night
+  mode         text        NOT NULL CHECK (mode IN ('fixed', 'percent')),
+  value        integer     NOT NULL,                            -- INR per night, or % up (+) or down (−)
+  label        text        NOT NULL DEFAULT '',
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  CHECK (check_out > check_in)
+);
+
+CREATE INDEX IF NOT EXISTS special_rates_idx ON special_rates (check_out);
+
+-- Bookings entered in the admin: how the guest paid (UPI, cash…), and a third payment kind.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_method text;
+ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_payment_provider_check;
+ALTER TABLE bookings ADD CONSTRAINT bookings_payment_provider_check CHECK (payment_provider IN ('razorpay', 'mock', 'manual'));

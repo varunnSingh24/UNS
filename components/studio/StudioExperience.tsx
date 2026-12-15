@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { RangeCalendar } from "@/components/booking/RangeCalendar";
 import { StudioCard } from "@/components/home/StudioCard";
+import { usePricing } from "@/components/layout/PricingContext";
 import { useLenis } from "@/components/layout/SmoothScroll";
 import { ClipReveal } from "@/components/motion/ClipReveal";
 import { Magnetic } from "@/components/motion/Magnetic";
@@ -15,6 +16,7 @@ import { Ambient } from "@/components/ui/ambient";
 import { BlurImage } from "@/components/ui/blur-image";
 import { formatShort } from "@/lib/dates";
 import { isSmallPhoto, photoAspect } from "@/lib/photos";
+import { fromRate } from "@/lib/pricing";
 import { LOCATIONS, type Studio } from "@/lib/studios";
 import { cn, formatINR } from "@/lib/utils";
 import { BookingCard } from "./BookingCard";
@@ -46,6 +48,7 @@ function StaySummary({ studio }: { studio: Studio }) {
 
 function MobileBookBar({ studio, onPickDates }: { studio: Studio; onPickDates: () => void }) {
   const stay = useStudioStay(studio);
+  const from = fromRate(usePricing(), studio.slug);
   return (
     <div data-mobile-bar className="glass fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-x-0 border-b-0 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
       <div className="min-w-0">
@@ -58,7 +61,7 @@ function MobileBookBar({ studio, onPickDates }: { studio: Studio; onPickDates: (
           </>
         ) : (
           <>
-            <p className="font-serif text-2xl font-light leading-none text-champagne">{formatINR(studio.rate)}</p>
+            <p className="font-serif text-2xl font-light leading-none text-champagne">{formatINR(from)}</p>
             <p className="mt-1 text-[0.62rem] uppercase tracking-[0.16em] text-ash">per night · best direct rate</p>
           </>
         )}

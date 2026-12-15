@@ -28,8 +28,10 @@ A password-protected dashboard for your team:
 
 - **Overview:** in-house tonight, occupancy for the next 30 nights, bookings and revenue this month, a five-week calendar across all nine studios, and today's arrivals and departures.
 - **Bookings:** search by reference, name, email or phone. Tabs for upcoming, paying now, past and cancelled.
+- **Add a booking:** for guests who book by phone, WhatsApp or in person. Records the guest, dates, amount and how they paid (UPI, cash, bank transfer, card, pay at check-in), closes the nights on the website, counts in revenue, and can send the same WhatsApp and email confirmation online guests get.
+- **Prices:** each studio's Sunday–Thursday and Friday–Saturday price, plus special prices for chosen dates (a set nightly price, or the normal price up or down by a percentage) for one studio or all of them. Changes show on the website and in checkout straight away; a three-week preview shows what every night costs. Studios never priced here use the starter prices in `lib/studios.ts`. If a price changes while a guest is checking out, they're shown the new total before paying.
 - **Booking detail:** guest details and stay timeline, with one-tap WhatsApp or email to the guest and a button to resend the confirmation. **Cancel & refund** suggests the amount owed under the cancellation policy (you can change it), issues the refund through Razorpay, reopens the nights on the website and emails the guest.
-- **Blocked dates:** close nights sold on Airbnb or kept for maintenance. You can't block nights a guest has already booked.
+- **Blocked dates:** close nights kept for maintenance or personal use. You can't block nights a guest has already booked.
 
 Set `ADMIN_PASSWORD` to enable it in production. In development the password is `urbannova-demo`.
 
@@ -73,9 +75,9 @@ app/
   api/bookings/confirm      Verifies payment, confirms once, sends email + WhatsApp + ops alert
   api/webhooks/razorpay     Same confirmation, server-to-server
   legal/*, contact          Terms, cancellation & refunds, privacy, contact
-db/schema.sql               Bookings + blocked dates, with the no-overlap constraint
+db/schema.sql               Bookings, blocked dates, reviews and prices, with the no-overlap constraint
 lib/store/                  Postgres store (production) and in-memory store (demo)
-app/admin/                  Reservations desk: overview, bookings, cancel & refund, blocked dates
+app/admin/                  Reservations desk: overview, bookings, add a booking, cancel & refund, prices, blocked dates
 lib/admin/                  Admin session (signed cookie) and server actions
 lib/                        Studio data, pricing, availability, Zod schemas, notification senders
 components/motion/          ClipReveal, Parallax, LineReveal/FadeUp, Magnetic

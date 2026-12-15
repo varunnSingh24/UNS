@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import Link from "next/link";
 import { BlockForm } from "@/components/admin/BlockForm";
 import { Empty, PageHeader, stayLabel, studioLabel, studioSub } from "@/components/admin/ui";
 import { deleteBlock } from "@/lib/admin/actions";
@@ -18,8 +19,10 @@ export default async function AdminBlocks() {
     <>
       <PageHeader eyebrow="Inventory" title="Blocked dates" />
       <p className="-mt-4 mb-8 max-w-2xl text-sm leading-relaxed text-stone">
-        Close nights that are sold on Airbnb or another channel, or kept for maintenance and personal use. Blocked nights
-        disappear from the website calendar straight away. You can&rsquo;t block nights a guest has already booked.
+        Close nights kept for maintenance, family or personal use. Blocked nights disappear from the website calendar
+        straight away. You can&rsquo;t block nights a guest has already booked. For a guest who booked by phone or WhatsApp,
+        use <Link href="/admin/bookings/new" className="text-champagne underline-offset-4 hover:underline">Add a booking</Link> instead, so
+        their details, payment and confirmation are kept.
       </p>
 
       <BlockForm today={today} />

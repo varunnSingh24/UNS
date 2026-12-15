@@ -36,7 +36,7 @@ export function BlockForm({ today }: { today: string }) {
       </div>
       <div>
         <label htmlFor="reason" className="label">Reason</label>
-        <input id="reason" name="reason" maxLength={120} placeholder="Airbnb booking, maintenance…" className={field} />
+        <input id="reason" name="reason" maxLength={120} placeholder="Maintenance, family visit…" className={field} />
       </div>
       <Button type="submit" size="md" disabled={pending}>
         {pending ? "Blocking…" : "Block dates"}

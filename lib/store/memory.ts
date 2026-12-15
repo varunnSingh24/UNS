@@ -1,6 +1,7 @@
 import "server-only";
 import { dayNumber } from "../dates";
 import { randomBytes } from "node:crypto";
+import type { RateCard, SpecialRate } from "../pricing";
 import {
   ReviewExistsError,
   StayUnavailableError,
@@ -44,6 +45,9 @@ export function createMemoryStore(): BookingStore {
   const blocks = (gb.__unsBlocks ??= new Map());
   const gr = globalThis as unknown as { __unsReviews?: Map<string, Review> };
   const reviews = (gr.__unsReviews ??= new Map(DEMO_REVIEWS.map((r) => [r.id, r])));
+  const gp = globalThis as unknown as { __unsRates?: Map<string, RateCard>; __unsSpecials?: Map<string, SpecialRate> };
+  const rates: Map<string, RateCard> = (gp.__unsRates ??= new Map());
+  const specials: Map<string, SpecialRate> = (gp.__unsSpecials ??= new Map());
   const newToken = () => randomBytes(18).toString("base64url");
   const blockClash = (slug: string, checkIn: string, checkOut: string) =>
     [...blocks.values()].some(
@@ -59,6 +63,7 @@ export function createMemoryStore(): BookingStore {
       const { holdMinutes, ...rest } = input;
       const booking: Booking = {
         ...rest,
+        paymentMethod: null,
         reference: null,
         status: "pending",
         holdExpiresAt: new Date(Date.now() + holdMinutes * 60_000).toISOString(),
@@ -171,6 +176,53 @@ export function createMemoryStore(): BookingStore {
       blocks.delete(id);
     },
 
+    async createManualBooking(input, reference) {
+      const clash = [...db.values()].some((b) => b.studioSlug === input.studioSlug && isLive(b) && overlaps(b, input.checkIn, input.checkOut));
+      if (clash || blockClash(input.studioSlug, input.checkIn, input.checkOut)) throw new StayUnavailableError();
+      const taken = new Set([...db.values()].map((o) => o.reference));
+      let ref = reference();
+      while (taken.has(ref)) ref = reference();
+      const now = new Date().toISOString();
+      const booking: Booking = {
+        ...input,
+        reference: ref,
+        status: "confirmed",
+        holdExpiresAt: now,
+        paymentProvider: "manual",
+        emailStatus: "skipped",
+        whatsappStatus: "skipped",
+        createdAt: now,
+        confirmedAt: now,
+        cancelledAt: null,
+        refundAmount: null,
+        refundId: null,
+        cancelReason: null,
+        reviewToken: newToken(),
+        reviewRequestedAt: null,
+      };
+      db.set(input.orderId, booking);
+      return booking;
+    },
+
+    // ── Prices ──
+    async getRates() {
+      return Object.fromEntries(rates);
+    },
+    async saveRates(next) {
+      for (const [slug, card] of Object.entries(next)) rates.set(slug, card);
+    },
+    async listSpecialRates(from) {
+      return [...specials.values()].filter((s) => dayNumber(s.checkOut) > dayNumber(from)).sort((a, b) => dayNumber(a.checkIn) - dayNumber(b.checkIn));
+    },
+    async addSpecialRate(input) {
+      const special: SpecialRate = { ...input, id: String(Date.now()) + Math.floor(Math.random() * 1000), createdAt: new Date().toISOString() };
+      specials.set(special.id, special);
+      return special;
+    },
+    async deleteSpecialRate(id) {
+      specials.delete(id);
+    },
+
     // ── Reviews ──
     async getByReviewToken(token) {
       return [...db.values()].find((b) => b.reviewToken === token && b.status === "confirmed") ?? null;
@@ -214,7 +266,7 @@ export function createMemoryStore(): BookingStore {
     async dueReviewRequests(today, windowDays) {
       const t = dayNumber(today);
       return [...db.values()].filter(
-        (b) => b.status === "confirmed" && !b.reviewRequestedAt && b.reviewToken && dayNumber(b.checkOut) < t && dayNumber(b.checkOut) >= t - windowDays && ![...reviews.values()].some((r) => r.orderId === b.orderId)
+        (b) => b.status === "confirmed" && !b.reviewRequestedAt && b.reviewToken && b.guestEmail && dayNumber(b.checkOut) < t && dayNumber(b.checkOut) >= t - windowDays && ![...reviews.values()].some((r) => r.orderId === b.orderId)
       );
     },
     async markReviewRequested(orderId) {

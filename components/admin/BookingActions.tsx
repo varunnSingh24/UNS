@@ -16,7 +16,7 @@ export function CancelForm({
   total: number;
   suggested: number;
   rule: string;
-  provider: "razorpay" | "mock";
+  provider: "razorpay" | "mock" | "manual";
 }) {
   const [state, action, pending] = useActionState(cancelBooking, null);
   const [amount, setAmount] = useState(suggested);
@@ -61,7 +61,7 @@ export function CancelForm({
       {confirming ? (
         <div className="border border-danger/40 p-4">
           <p className="text-sm">
-            Cancel this booking{amount > 0 ? ` and refund ${formatINR(amount)}${provider === "razorpay" ? " through Razorpay" : " (test mode)"}` : " with no refund"}? The nights reopen on the website immediately. This can&rsquo;t be undone.
+            Cancel this booking{amount > 0 ? ` and refund ${formatINR(amount)}${provider === "razorpay" ? " through Razorpay" : provider === "manual" ? " (you pay it back to the guest yourself)" : " (test mode)"}` : " with no refund"}? The nights reopen on the website immediately. This can&rsquo;t be undone.
           </p>
           <div className="mt-4 flex gap-3">
             <Button type="submit" size="sm" disabled={pending} className="bg-danger text-obsidian hover:bg-danger/80">

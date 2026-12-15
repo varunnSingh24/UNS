@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAvailability } from "@/components/layout/AvailabilityContext";
+import { usePricing } from "@/components/layout/PricingContext";
 import { useSearch } from "@/components/layout/SearchContext";
 import { useLenis } from "@/components/layout/SmoothScroll";
 import { Magnetic } from "@/components/motion/Magnetic";
@@ -150,7 +151,8 @@ export function Checkout({ studio }: { studio: Studio }) {
   const complete = Boolean(range.checkIn && range.checkOut);
   // Our own hold shows up as occupied in live availability, so it counts as free for us.
   const available = complete && (held?.key === stayKey || isRangeAvailable(studio.slug, range.checkIn!, range.checkOut!));
-  const quote = useMemo(() => (available ? quoteStay(studio, range.checkIn!, range.checkOut!) : null), [available, studio, range]);
+  const pricing = usePricing();
+  const quote = useMemo(() => (available ? quoteStay(pricing, studio.slug, range.checkIn!, range.checkOut!) : null), [available, pricing, studio.slug, range]);
 
   // A saved or shared link can carry nights that have since been taken: go back to the calendar and say so.
   useEffect(() => {
@@ -230,6 +232,7 @@ export function Checkout({ studio }: { studio: Studio }) {
           stay: { studioSlug: studio.slug, checkIn: range.checkIn, checkOut: range.checkOut, guests },
           guest: details,
           releaseOrderId: held?.orderId,
+          expectedTotal: quote.total,
         }),
       });
       const order = await res.json();
@@ -241,6 +244,12 @@ export function Checkout({ studio }: { studio: Studio }) {
             action: { label: "WhatsApp", onClick: () => window.open(whatsappLink(note), "_blank", "noopener") },
             duration: 12000,
           });
+          return;
+        }
+        if (res.status === 409 && order.code === "price_changed") {
+          // The price was updated since this page loaded: show the new total and let the guest decide.
+          await refreshAvailability();
+          toast("The price for these nights has just changed", { description: order.error, duration: 10000 });
           return;
         }
         if (res.status === 409) {

@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { DEMO_MODE } from "../config";
 
 const COOKIE = "uns_admin";
@@ -56,6 +57,7 @@ export async function isAdmin() {
   // Read the cookie before anything else: it marks every admin page as
   // per-request, so a build without ADMIN_PASSWORD can never bake in a redirect.
   const raw = (await cookies()).get(COOKIE)?.value;
+  await connection(); // the expiry check reads the clock, which only makes sense per request
   if (!adminPassword()) return false;
   if (!raw) return false;
   const [exp, sig] = raw.split(".");

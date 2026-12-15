@@ -32,6 +32,8 @@ export const orderRequestSchema = z.object({
   guest: guestDetailsSchema,
   /** A previous, unpaid order from this checkout to release before holding again. */
   releaseOrderId: z.string().max(64).optional(),
+  /** The total the guest was shown. If prices changed since, they're asked to review before paying. */
+  expectedTotal: z.number().int().nonnegative().optional(),
 });
 
 export const confirmRequestSchema = z.object({

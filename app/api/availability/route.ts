@@ -3,6 +3,7 @@ import { BOOKING_WINDOW_DAYS, demoRanges, type Occupancy } from "@/lib/availabil
 import { todayInIndia } from "@/lib/booking-server";
 import { DEMO_MODE } from "@/lib/config";
 import { addDays } from "@/lib/dates";
+import { loadPricing } from "@/lib/prices";
 import { getStore, NotConfiguredError } from "@/lib/store";
 import { STUDIOS } from "@/lib/studios";
 
@@ -25,8 +26,11 @@ export async function GET() {
     for (const s of STUDIOS) occupancy[s.slug] = [...(occupancy[s.slug] ?? []), ...demoRanges(s.slug, from, to)];
   }
 
+  // Prices travel with availability, so an open tab picks up a price change on its next refresh.
+  const pricing = await loadPricing();
+
   return Response.json(
-    { from, to, occupancy },
+    { from, to, occupancy, pricing },
     { headers: { "Cache-Control": "no-store" } }
   );
 }

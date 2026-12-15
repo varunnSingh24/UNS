@@ -1,5 +1,8 @@
+import type { RateCard, SpecialRate } from "../pricing";
+
 export type BookingStatus = "pending" | "confirmed" | "expired" | "cancelled" | "refunded";
-export type PaymentProvider = "razorpay" | "mock";
+/** razorpay / mock: paid on the website · manual: entered in the admin (phone, WhatsApp, walk-in). */
+export type PaymentProvider = "razorpay" | "mock" | "manual";
 
 export type Booking = {
   orderId: string;
@@ -19,6 +22,8 @@ export type Booking = {
   holdExpiresAt: string;
   paymentProvider: PaymentProvider;
   paymentId: string | null;
+  /** Bookings entered in the admin: how the guest paid ("UPI", "Cash", "Pay at check-in"…). */
+  paymentMethod: string | null;
   emailStatus: string | null;
   whatsappStatus: string | null;
   createdAt: string;
@@ -88,8 +93,15 @@ export type HoldInput = Omit<
   Booking,
   | "reference" | "status" | "paymentId" | "emailStatus" | "whatsappStatus" | "holdExpiresAt"
   | "createdAt" | "confirmedAt" | "cancelledAt" | "refundAmount" | "refundId" | "cancelReason"
-  | "reviewToken" | "reviewRequestedAt"
+  | "reviewToken" | "reviewRequestedAt" | "paymentMethod"
 > & { holdMinutes: number };
+
+/** A booking taken by phone, WhatsApp or in person, entered in the admin. Confirmed straight away. */
+export type ManualBookingInput = Pick<
+  Booking,
+  | "orderId" | "studioSlug" | "checkIn" | "checkOut" | "guests" | "guestName" | "guestEmail" | "guestPhone"
+  | "specialRequests" | "subtotal" | "gst" | "total" | "paymentMethod" | "paymentId"
+>;
 
 /** Thrown when the nights are no longer free. */
 export class StayUnavailableError extends Error {
@@ -125,6 +137,18 @@ export interface BookingStore {
   /** Throws StayUnavailableError if a live booking overlaps. */
   addBlock(block: Omit<Block, "id">): Promise<Block>;
   deleteBlock(id: string): Promise<void>;
+
+  /** Adds a confirmed booking taken outside the website. Throws StayUnavailableError if the nights are booked or blocked. */
+  createManualBooking(input: ManualBookingInput, reference: () => string): Promise<Booking>;
+
+  // ── Prices ──
+  /** Prices saved in the admin, by studio (studios never saved are missing). */
+  getRates(): Promise<Record<string, RateCard>>;
+  saveRates(rates: Record<string, RateCard>): Promise<void>;
+  /** Special prices still in effect on or after `from`. */
+  listSpecialRates(from: string): Promise<SpecialRate[]>;
+  addSpecialRate(input: Omit<SpecialRate, "id" | "createdAt">): Promise<SpecialRate>;
+  deleteSpecialRate(id: string): Promise<void>;
 
   // ── Reviews ──
   getByReviewToken(token: string): Promise<Booking | null>;

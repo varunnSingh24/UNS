@@ -1,18 +1,22 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { BOOKING_WINDOW_DAYS } from "../availability";
-import { todayInIndia, toNotice } from "../booking-server";
+import { generateBookingReference, todayInIndia, toNotice } from "../booking-server";
 import { addDays, dayNumber, isValidISODate } from "../dates";
 import { sendCancellationEmail, sendConfirmationEmail, sendOpsEmail, sendReviewRequestEmail } from "../notify/email";
+import { PAYMENT_METHODS } from "../notify/payment";
 import { sendWhatsAppConfirmation } from "../notify/whatsapp";
 import { razorpayEnabled, refundPayment } from "../payments/razorpay";
+import { loadPricing } from "../prices";
+import { quoteStay, type RateCard } from "../pricing";
 import { publicName } from "../review-format";
 import { getStore, StayUnavailableError } from "../store";
-import { getStudio } from "../studios";
+import { getStudio, STUDIOS } from "../studios";
 import { formatINR } from "../utils";
 import { endSession, passwordMatches, requireAdmin, startSession } from "./auth";
 
@@ -79,14 +83,15 @@ export async function cancelBooking(_: ActionState, form: FormData): Promise<Act
         console.error("[admin] refund failed", err);
         return { error: `Razorpay refused the refund: ${err instanceof Error ? err.message.slice(0, 160) : "unknown error"}. Nothing was changed.` };
       }
-    } else {
+    } else if (booking.paymentProvider === "mock") {
       refundId = `rfnd_test_${Date.now().toString(36)}`;
     }
+    // Admin-entered bookings were paid outside the website: the refund is recorded, and paid back by you.
   }
 
   const cancelled = await store.cancel(orderId, { refundAmount, refundId, reason });
   const notice = toNotice(cancelled);
-  const emailStatus = notifyGuest ? await sendCancellationEmail(notice, refundAmount) : "skipped";
+  const emailStatus = notifyGuest && booking.guestEmail ? await sendCancellationEmail(notice, refundAmount) : "skipped";
   await sendOpsEmail(`Cancelled ${notice.reference} · ${notice.studioName}`, [
     `${notice.guestName} · ${notice.email}`,
     `Refund ${formatINR(refundAmount)} of ${formatINR(cancelled.total)}${refundId ? ` (${refundId})` : ""}`,
@@ -99,8 +104,10 @@ export async function cancelBooking(_: ActionState, form: FormData): Promise<Act
     ok: true,
     message:
       refundAmount > 0
-        ? `Cancelled. ${formatINR(refundAmount)} refund issued${notifyGuest ? " and the guest has been emailed" : ""}.`
-        : `Cancelled with no refund${notifyGuest ? ". The guest has been emailed" : ""}.`,
+        ? booking.paymentProvider === "manual"
+          ? `Cancelled. A ${formatINR(refundAmount)} refund is recorded: please pay it back to the guest${emailStatus !== "skipped" ? ". The guest has been emailed" : ""}.`
+          : `Cancelled. ${formatINR(refundAmount)} refund issued${emailStatus !== "skipped" ? " and the guest has been emailed" : ""}.`
+        : `Cancelled with no refund${emailStatus !== "skipped" ? ". The guest has been emailed" : ""}.`,
   };
 }
 
@@ -109,10 +116,13 @@ export async function resendConfirmation(_: ActionState, form: FormData): Promis
   const booking = await getStore().get(String(form.get("orderId") ?? ""));
   if (!booking || booking.status !== "confirmed") return { error: "Only confirmed bookings have a confirmation to resend." };
   const notice = toNotice(booking);
-  const [email, whatsapp] = await Promise.all([sendConfirmationEmail(notice), sendWhatsAppConfirmation(notice)]);
+  const [email, whatsapp] = await Promise.all([
+    booking.guestEmail ? sendConfirmationEmail(notice) : Promise.resolve({ status: "skipped" as const }),
+    sendWhatsAppConfirmation(notice),
+  ]);
   await getStore().setNotifications(booking.orderId, email.status, whatsapp.status);
   revalidatePath("/admin", "layout");
-  return { ok: true, message: `Email ${email.status}, WhatsApp ${whatsapp.status}.` };
+  return { ok: true, message: booking.guestEmail ? `Email ${email.status}, WhatsApp ${whatsapp.status}.` : `WhatsApp ${whatsapp.status} (no email address on this booking).` };
 }
 
 // ── Blocked dates ────────────────────────────────────────────────────────────
@@ -221,6 +231,7 @@ export async function requestReview(_: ActionState, form: FormData): Promise<Act
   const b = await store.get(String(form.get("orderId") ?? ""));
   const studio = b && getStudio(b.studioSlug);
   if (!b || !studio || b.status !== "confirmed" || !b.reviewToken) return { error: "This booking can't be reviewed." };
+  if (!b.guestEmail) return { error: "There's no email address on this booking. Send the review link on WhatsApp instead." };
   if (dayNumber(b.checkOut) >= dayNumber(todayInIndia())) return { error: "The stay hasn't ended yet." };
   const status = await sendReviewRequestEmail({
     guestName: b.guestName, guestEmail: b.guestEmail, studioName: studio.name,
@@ -230,4 +241,140 @@ export async function requestReview(_: ActionState, form: FormData): Promise<Act
   await store.markReviewRequested(b.orderId);
   revalidatePath("/admin/reviews");
   return { ok: true, message: status === "mocked" ? "Invitation prepared (test mode: no email key set)." : `Invitation emailed to ${b.guestEmail}.` };
+}
+
+// ── Prices ───────────────────────────────────────────────────────────────────
+
+const price = z.coerce.number({ error: "Enter a price." }).int("Use whole rupees.").min(500, "Prices start at ₹500.").max(500_000, "That price looks too high.");
+
+function refreshPrices() {
+  updateTag("prices"); // public pages show the new prices straight away
+  revalidatePath("/admin", "layout");
+}
+
+/** Saves every studio's weekday and weekend price. */
+export async function saveRates(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const rates: Record<string, RateCard> = {};
+  for (const studio of STUDIOS) {
+    const rate = price.safeParse(form.get(`rate:${studio.slug}`));
+    const weekend = price.safeParse(form.get(`weekend:${studio.slug}`));
+    if (!rate.success) return { error: `${studio.name}, weekday price: ${rate.error.issues[0].message}` };
+    if (!weekend.success) return { error: `${studio.name}, weekend price: ${weekend.error.issues[0].message}` };
+    rates[studio.slug] = { rate: rate.data, weekendRate: weekend.data };
+  }
+  await getStore().saveRates(rates);
+  refreshPrices();
+  return { ok: true, message: "Prices saved. The website and checkout use them now." };
+}
+
+const specialSchema = z
+  .object({
+    studioSlug: z.string().refine((s) => s === "all" || Boolean(getStudio(s)), "Choose a studio, or all studios."),
+    checkIn: z.string().refine(isValidISODate, "Choose the first night."),
+    checkOut: z.string().refine(isValidISODate, "Choose the morning after the last night."),
+    mode: z.enum(["fixed", "percent"]),
+    value: z.coerce.number({ error: "Enter an amount." }).int("Use a whole number."),
+    label: z.string().trim().max(40).default(""),
+  })
+  .refine((v) => dayNumber(v.checkOut) > dayNumber(v.checkIn), { message: "The end date must be after the first night.", path: ["checkOut"] })
+  .refine((v) => (v.mode === "fixed" ? v.value >= 500 && v.value <= 500_000 : v.value !== 0 && v.value >= -80 && v.value <= 300), {
+    message: "Use a nightly price between ₹500 and ₹5,00,000, or a change between −80% and +300%.",
+    path: ["value"],
+  });
+
+/** Adds a special price for chosen dates: a set nightly price, or the normal price up or down by a percentage. */
+export async function addSpecialRate(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = specialSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const v = parsed.data;
+  const today = todayInIndia();
+  if (dayNumber(v.checkOut) <= dayNumber(today)) return { error: "Those dates are already in the past." };
+  if (dayNumber(v.checkOut) - dayNumber(v.checkIn) > 366) return { error: "Keep a special price to a year or less." };
+  await getStore().addSpecialRate({ studioSlug: v.studioSlug === "all" ? null : v.studioSlug, checkIn: v.checkIn, checkOut: v.checkOut, mode: v.mode, value: v.value, label: v.label });
+  refreshPrices();
+  return { ok: true, message: "Special price added. The website uses it now." };
+}
+
+export async function removeSpecialRate(form: FormData) {
+  await requireAdmin();
+  await getStore().deleteSpecialRate(String(form.get("id") ?? ""));
+  refreshPrices();
+}
+
+// ── Bookings taken by phone, WhatsApp or in person ───────────────────────────
+
+const manualSchema = z
+  .object({
+    studioSlug: z.string().refine((s) => Boolean(getStudio(s)), "Choose a studio."),
+    checkIn: z.string().refine(isValidISODate, "Choose the check-in date."),
+    checkOut: z.string().refine(isValidISODate, "Choose the check-out date."),
+    guests: z.coerce.number().int().min(1, "At least one guest.").max(10),
+    guestName: z.string().trim().min(2, "Add the guest's name.").max(80),
+    countryCode: z.string().regex(/^\+\d{1,4}$/, "Choose a country code."),
+    phone: z.string().trim().regex(/^[\d\s-]{6,16}$/, "Add the guest's phone number."),
+    email: z.union([z.literal(""), z.email("That email address doesn't look right.")]),
+    amount: z.coerce.number({ error: "Enter the amount." }).int("Use whole rupees.").min(0).max(10_00_000),
+    paymentMethod: z.enum(PAYMENT_METHODS, { error: "Choose how the guest paid." }),
+    paymentRef: z.string().trim().max(60).default(""),
+    notes: z.string().trim().max(500).default(""),
+    sendConfirmation: z.literal("on").optional(),
+  })
+  .refine((v) => dayNumber(v.checkOut) > dayNumber(v.checkIn), { message: "Check-out must be after check-in.", path: ["checkOut"] });
+
+/** Records a booking taken outside the website. The nights close on the website straight away. */
+export async function createManualBooking(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = manualSchema.safeParse({ ...Object.fromEntries(form), email: String(form.get("email") ?? "").trim() });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const v = parsed.data;
+  const studio = getStudio(v.studioSlug)!;
+  const today = todayInIndia();
+  if (v.guests > studio.maxGuests) return { error: `${studio.name} sleeps up to ${studio.maxGuests}.` };
+  if (dayNumber(v.checkOut) <= dayNumber(today)) return { error: "That stay has already ended." };
+  if (dayNumber(v.checkIn) < dayNumber(today) - 60) return { error: "Check-in can be at most 60 days ago." };
+  if (dayNumber(v.checkOut) - dayNumber(v.checkIn) > 365) return { error: "Keep a booking to a year or less." };
+
+  // Split what the guest paid into room and GST the same way the website price would be.
+  const quote = quoteStay(await loadPricing(), studio.slug, v.checkIn, v.checkOut);
+  const gst = quote.total ? Math.round((v.amount * quote.gst) / quote.total) : 0;
+  const orderId = `manual_${randomBytes(9).toString("hex")}`;
+
+  let booking;
+  try {
+    booking = await getStore().createManualBooking(
+      {
+        orderId,
+        studioSlug: studio.slug,
+        checkIn: v.checkIn,
+        checkOut: v.checkOut,
+        guests: v.guests,
+        guestName: v.guestName,
+        guestEmail: v.email,
+        guestPhone: `${v.countryCode.replace("+", "")}${v.phone.replace(/\D/g, "").replace(/^0+/, "")}`,
+        specialRequests: v.notes,
+        subtotal: v.amount - gst,
+        gst,
+        total: v.amount,
+        paymentMethod: v.paymentMethod,
+        paymentId: v.paymentRef || null,
+      },
+      () => generateBookingReference(v.checkIn)
+    );
+  } catch (err) {
+    if (err instanceof StayUnavailableError) return { error: "Some of those nights are already booked or blocked. Check the calendar on the Overview page." };
+    throw err;
+  }
+
+  if (v.sendConfirmation) {
+    const notice = toNotice(booking);
+    const [email, whatsapp] = await Promise.all([
+      booking.guestEmail ? sendConfirmationEmail(notice) : Promise.resolve({ status: "skipped" as const }),
+      sendWhatsAppConfirmation(notice),
+    ]);
+    await getStore().setNotifications(orderId, email.status, whatsapp.status);
+  }
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/bookings/${encodeURIComponent(orderId)}?added=1`);
 }

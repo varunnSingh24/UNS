@@ -3,16 +3,19 @@
 import { ArrowRight, MapPin } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
+import { usePricing } from "@/components/layout/PricingContext";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { LineReveal } from "@/components/motion/Reveal";
 import { StickySplit } from "@/components/studio/StickySplit";
 import { Button } from "@/components/ui/button";
+import { fromRate } from "@/lib/pricing";
 import { getStudio, LOCATIONS, type Studio } from "@/lib/studios";
 import { formatINR } from "@/lib/utils";
 
 const FEATURED = ["the-horizon-loft", "nova-apex-06"].map((s) => getStudio(s)!) as Studio[];
 
 function Panel({ studio, active, index }: { studio: Studio; active: number; index: number }) {
+  const from = fromRate(usePricing(), studio.slug);
   const loc = LOCATIONS[studio.location];
   return (
     <div className="flex h-full flex-col justify-between gap-10">
@@ -54,7 +57,7 @@ function Panel({ studio, active, index }: { studio: Studio; active: number; inde
           <div>
             <p className="label">From</p>
             <p className="font-serif text-3xl font-light text-champagne">
-              {formatINR(studio.rate)} <span className="text-sm text-ash">/ night</span>
+              {formatINR(from)} <span className="text-sm text-ash">/ night</span>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

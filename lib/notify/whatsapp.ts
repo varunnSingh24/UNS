@@ -2,6 +2,7 @@ import "server-only";
 import { formatLong, formatShort } from "../dates";
 import { SITE, formatPhoneForDisplay } from "../site";
 import { formatINR } from "../utils";
+import { paymentWords } from "./payment";
 import type { BookingNotice } from "./types";
 import type { NotificationStatus } from "../booking-schema";
 
@@ -19,7 +20,7 @@ export function renderWhatsAppText(b: BookingNotice) {
     `*Check-in:* ${formatLong(b.checkIn)}, from ${SITE.checkInTime}`,
     `*Check-out:* ${formatLong(b.checkOut)}, by ${SITE.checkOutTime}`,
     `*Guests:* ${b.guests}`,
-    `*Paid:* ${formatINR(b.total)}`,
+    `*${paymentWords(b).totalLabel}:* ${formatINR(b.total)}`,
     ``,
     `*Arrival*`,
     `• Your smart-lock PIN arrives here at 10 AM on ${formatShort(b.checkIn)}.`,

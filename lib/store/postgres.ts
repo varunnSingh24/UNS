@@ -1,5 +1,6 @@
 import "server-only";
 import postgres from "postgres";
+import type { RateCard, SpecialRate } from "../pricing";
 import {
   ReviewExistsError,
   StayUnavailableError,
@@ -16,7 +17,7 @@ type Row = Record<string, unknown>;
 const COLUMNS = `order_id, reference, studio_slug, check_in::text AS check_in, check_out::text AS check_out, guests,
   guest_name, guest_email, guest_phone, special_requests, subtotal, gst, total, status,
   hold_expires_at, payment_provider, payment_id, email_status, whatsapp_status, created_at, confirmed_at,
-  cancelled_at, refund_amount, refund_id, cancel_reason, review_token, review_requested_at`;
+  cancelled_at, refund_amount, refund_id, cancel_reason, review_token, review_requested_at, payment_method`;
 
 const REVIEW_COLUMNS = `id, studio_slug, order_id, guest_name, guest_city, trip_type, rating, title, body, stay_month, source,
   verified, status, featured, host_reply, host_reply_at, created_at`;
@@ -42,6 +43,7 @@ function toBooking(r: Row): Booking {
     holdExpiresAt: new Date(r.hold_expires_at as string).toISOString(),
     paymentProvider: r.payment_provider as Booking["paymentProvider"],
     paymentId: (r.payment_id as string) ?? null,
+    paymentMethod: (r.payment_method as string) ?? null,
     emailStatus: (r.email_status as string) ?? null,
     whatsappStatus: (r.whatsapp_status as string) ?? null,
     createdAt: iso(r.created_at)!,
@@ -84,6 +86,19 @@ const toBlock = (r: Row): Block => ({
   checkOut: r.check_out as string,
   reason: r.reason as string,
 });
+
+const toSpecial = (r: Row): SpecialRate => ({
+  id: String(r.id),
+  studioSlug: (r.studio_slug as string) ?? null,
+  checkIn: r.check_in as string,
+  checkOut: r.check_out as string,
+  mode: r.mode as SpecialRate["mode"],
+  value: Number(r.value),
+  label: r.label as string,
+  createdAt: iso(r.created_at)!,
+});
+
+const SPECIAL_COLUMNS = `id, studio_slug, check_in::text AS check_in, check_out::text AS check_out, mode, value, label, created_at`;
 
 const isExclusionViolation = (e: unknown) => (e as { code?: string })?.code === "23P01";
 const isUniqueViolation = (e: unknown) => (e as { code?: string })?.code === "23505";
@@ -247,6 +262,75 @@ export function createPostgresStore(url: string): BookingStore {
       await sql`DELETE FROM blocked_dates WHERE id = ${Number(id)}`;
     },
 
+    async createManualBooking(input, reference) {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          return await sql.begin(async (tx) => {
+            const [blocked] = await tx`SELECT 1 FROM blocked_dates
+                     WHERE studio_slug = ${input.studioSlug}
+                       AND daterange(check_in, check_out, '[)') && daterange(${input.checkIn}::date, ${input.checkOut}::date, '[)')
+                     LIMIT 1`;
+            if (blocked) throw new StayUnavailableError();
+            // Lapsed holds stop blocking the calendar.
+            await tx`UPDATE bookings SET status = 'expired'
+                     WHERE status = 'pending' AND hold_expires_at < now() AND studio_slug = ${input.studioSlug}`;
+            const [row] = await tx.unsafe(
+              `INSERT INTO bookings (order_id, reference, studio_slug, check_in, check_out, guests, guest_name, guest_email, guest_phone,
+                 special_requests, subtotal, gst, total, status, hold_expires_at, payment_provider, payment_id, payment_method,
+                 confirmed_at, review_token, email_status, whatsapp_status)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'confirmed', now(), 'manual', $14, $15, now(),
+                 translate(encode(gen_random_bytes(18), 'base64'), '+/=', '-_'), 'skipped', 'skipped')
+               RETURNING ${COLUMNS}`,
+              [
+                input.orderId, reference(), input.studioSlug, input.checkIn, input.checkOut, input.guests, input.guestName,
+                input.guestEmail, input.guestPhone, input.specialRequests, input.subtotal, input.gst, input.total,
+                input.paymentId, input.paymentMethod,
+              ]
+            );
+            return toBooking(row);
+          });
+        } catch (e) {
+          if (isExclusionViolation(e)) throw new StayUnavailableError();
+          if (isUniqueViolation(e) && attempt < 4) continue; // reference collision: mint another
+          throw e;
+        }
+      }
+      throw new Error("Could not allocate a booking reference.");
+    },
+
+    // ── Prices ──
+    async getRates() {
+      const rows = await sql`SELECT studio_slug, rate, weekend_rate FROM studio_rates`;
+      const out: Record<string, RateCard> = {};
+      for (const r of rows) out[r.studio_slug as string] = { rate: Number(r.rate), weekendRate: Number(r.weekend_rate) };
+      return out;
+    },
+
+    async saveRates(rates) {
+      const rows = Object.entries(rates).map(([studio_slug, c]) => ({ studio_slug, rate: c.rate, weekend_rate: c.weekendRate }));
+      if (!rows.length) return;
+      await sql`INSERT INTO studio_rates ${sql(rows)}
+                ON CONFLICT (studio_slug) DO UPDATE SET rate = excluded.rate, weekend_rate = excluded.weekend_rate, updated_at = now()`;
+    },
+
+    async listSpecialRates(from) {
+      const rows = await sql.unsafe(`SELECT ${SPECIAL_COLUMNS} FROM special_rates WHERE check_out > $1::date ORDER BY check_in, id`, [from]);
+      return rows.map(toSpecial);
+    },
+
+    async addSpecialRate(s) {
+      const [row] = await sql.unsafe(
+        `INSERT INTO special_rates (studio_slug, check_in, check_out, mode, value, label) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${SPECIAL_COLUMNS}`,
+        [s.studioSlug, s.checkIn, s.checkOut, s.mode, s.value, s.label]
+      );
+      return toSpecial(row);
+    },
+
+    async deleteSpecialRate(id) {
+      if (!/^\d+$/.test(id)) return;
+      await sql`DELETE FROM special_rates WHERE id = ${Number(id)}`;
+    },
+
     // ── Reviews ──
     async getByReviewToken(token) {
       if (!/^[\w-]{16,64}$/.test(token)) return null;
@@ -315,7 +399,7 @@ export function createPostgresStore(url: string): BookingStore {
     async dueReviewRequests(today, windowDays) {
       const rows = await sql.unsafe(
         `SELECT ${COLUMNS} FROM bookings b
-          WHERE status = 'confirmed' AND review_requested_at IS NULL AND review_token IS NOT NULL
+          WHERE status = 'confirmed' AND review_requested_at IS NULL AND review_token IS NOT NULL AND guest_email <> ''
             AND check_out < $1::date AND check_out >= ($1::date - $2::int)
             AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.order_id = b.order_id)
           ORDER BY check_out LIMIT 100`,

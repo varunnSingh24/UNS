@@ -6,7 +6,9 @@ import { StatusBadge, studioLabel, studioSub } from "@/components/admin/ui";
 import { WhatsAppIcon } from "@/components/layout/WhatsAppIcon";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatLong, nightsBetween } from "@/lib/dates";
+import { PAY_AT_CHECK_IN } from "@/lib/notify/payment";
 import { policyRefund } from "@/lib/policy";
+import { loadPricing } from "@/lib/prices";
 import { getStore } from "@/lib/store";
 import { formatINR } from "@/lib/utils";
 
@@ -15,14 +17,15 @@ export const instant = false;
 const when = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(iso)) : "—";
 
-export default async function AdminBooking({ params }: PageProps<"/admin/bookings/[orderId]">) {
+export default async function AdminBooking({ params, searchParams }: PageProps<"/admin/bookings/[orderId]">) {
   await requireAdmin();
   const { orderId } = await params;
+  const justAdded = (await searchParams).added === "1";
   const b = await getStore().get(decodeURIComponent(orderId));
   if (!b) notFound();
 
   const nights = nightsBetween(b.checkIn, b.checkOut);
-  const refund = policyRefund(b);
+  const refund = policyRefund(b, await loadPricing());
   const firstName = b.guestName.split(" ")[0];
 
   const details: [string, React.ReactNode][] = [
@@ -30,7 +33,7 @@ export default async function AdminBooking({ params }: PageProps<"/admin/booking
     ["Check-in", `${formatLong(b.checkIn)} · from 2:00 PM`],
     ["Check-out", `${formatLong(b.checkOut)} · by 11:00 AM`],
     ["Nights · guests", `${nights} nights · ${b.guests} guest${b.guests > 1 ? "s" : ""}`],
-    ["Email", <a key="e" href={`mailto:${b.guestEmail}`} className="hover:text-champagne">{b.guestEmail}</a>],
+    ["Email", b.guestEmail ? <a key="e" href={`mailto:${b.guestEmail}`} className="hover:text-champagne">{b.guestEmail}</a> : "—"],
     ["WhatsApp", <a key="w" href={`https://wa.me/${b.guestPhone}`} target="_blank" rel="noopener noreferrer" className="hover:text-champagne">+{b.guestPhone}</a>],
     ["Special requests", b.specialRequests || "—"],
   ];
@@ -38,13 +41,14 @@ export default async function AdminBooking({ params }: PageProps<"/admin/booking
   const money: [string, string][] = [
     ["Room", formatINR(b.subtotal)],
     ["GST", formatINR(b.gst)],
-    ["Total paid", formatINR(b.total)],
+    [b.paymentMethod === PAY_AT_CHECK_IN ? "To pay at check-in" : "Total paid", formatINR(b.total)],
     ...(b.refundAmount ? ([["Refunded", `−${formatINR(b.refundAmount)}`]] as [string, string][]) : []),
   ];
 
   const timeline: [string, string][] = [
-    ["Checkout started", when(b.createdAt)],
-    ["Payment confirmed", when(b.confirmedAt)],
+    ...(b.paymentProvider === "manual"
+      ? ([["Added in admin", when(b.createdAt)]] as [string, string][])
+      : ([["Checkout started", when(b.createdAt)], ["Payment confirmed", when(b.confirmedAt)]] as [string, string][])),
     ...(b.cancelledAt ? ([["Cancelled", when(b.cancelledAt)]] as [string, string][]) : []),
   ];
 
@@ -53,6 +57,13 @@ export default async function AdminBooking({ params }: PageProps<"/admin/booking
       <Link href="/admin/bookings" className="mb-8 inline-flex items-center gap-2 text-[0.68rem] uppercase tracking-[0.22em] text-ash hover:text-champagne">
         <ArrowLeft className="size-3.5" /> All bookings
       </Link>
+
+      {justAdded && (
+        <p role="status" className="mb-8 border border-success/40 px-5 py-4 text-sm text-success">
+          Booking added. Those nights are now closed on the website.
+          {b.emailStatus !== "skipped" || b.whatsappStatus !== "skipped" ? ` Confirmation: email ${b.emailStatus ?? "—"}, WhatsApp ${b.whatsappStatus ?? "—"}.` : ""}
+        </p>
+      )}
 
       <header className="mb-10 flex flex-wrap items-start justify-between gap-6">
         <div>
@@ -66,9 +77,11 @@ export default async function AdminBooking({ params }: PageProps<"/admin/booking
           <a href={`https://wa.me/${b.guestPhone}?text=${encodeURIComponent(`Hello ${firstName}, this is the Urban Nova concierge about booking ${b.reference ?? ""}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border border-alabaster/20 px-4 py-2.5 text-[0.68rem] uppercase tracking-[0.18em] hover:border-champagne hover:text-champagne">
             <WhatsAppIcon className="size-3.5" /> Message guest
           </a>
-          <a href={`mailto:${b.guestEmail}?subject=${encodeURIComponent(`Your stay · ${b.reference ?? ""}`)}`} className="inline-flex items-center gap-2 border border-alabaster/20 px-4 py-2.5 text-[0.68rem] uppercase tracking-[0.18em] hover:border-champagne hover:text-champagne">
-            <Mail className="size-3.5" strokeWidth={1.5} /> Email
-          </a>
+          {b.guestEmail && (
+            <a href={`mailto:${b.guestEmail}?subject=${encodeURIComponent(`Your stay · ${b.reference ?? ""}`)}`} className="inline-flex items-center gap-2 border border-alabaster/20 px-4 py-2.5 text-[0.68rem] uppercase tracking-[0.18em] hover:border-champagne hover:text-champagne">
+              <Mail className="size-3.5" strokeWidth={1.5} /> Email
+            </a>
+          )}
         </div>
       </header>
 
@@ -122,7 +135,9 @@ export default async function AdminBooking({ params }: PageProps<"/admin/booking
               ))}
             </dl>
             <p className="mt-5 break-all font-mono text-[0.7rem] text-ash">
-              {b.paymentProvider === "mock" ? "Test payment" : "Razorpay"} · {b.paymentId ?? "unpaid"}
+              {b.paymentProvider === "manual"
+                ? `Added in admin · ${b.paymentMethod ?? "payment not recorded"}${b.paymentId ? ` · ref ${b.paymentId}` : ""}`
+                : `${b.paymentProvider === "mock" ? "Test payment" : "Razorpay"} · ${b.paymentId ?? "unpaid"}`}
               {b.refundId && <><br />Refund · {b.refundId}</>}
             </p>
             {b.paymentProvider === "razorpay" && b.paymentId && (

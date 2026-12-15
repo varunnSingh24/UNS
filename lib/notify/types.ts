@@ -16,7 +16,9 @@ export type BookingNotice = {
   gst: number;
   total: number;
   paymentId: string;
-  paymentProvider: "razorpay" | "mock";
+  paymentProvider: "razorpay" | "mock" | "manual";
+  /** Bookings entered in the admin: how the guest paid, e.g. "UPI" or "Pay at check-in". */
+  paymentMethod: string | null;
   specialRequests: string;
   heroImage: string;
 };

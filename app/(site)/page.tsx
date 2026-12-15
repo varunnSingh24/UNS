@@ -10,16 +10,17 @@ import { SignatureShowcase } from "@/components/home/SignatureShowcase";
 import { Trust } from "@/components/home/Trust";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { getPricing } from "@/lib/prices";
 import { getReviewSnapshot } from "@/lib/reviews";
 import { MIN_REVIEWS_FOR_RATING } from "@/lib/review-format";
 import { homeStructuredData } from "@/lib/structured-data";
 
 export default async function Home() {
-  const snapshot = await getReviewSnapshot();
+  const [snapshot, pricing] = await Promise.all([getReviewSnapshot(), getPricing()]);
   const { overall, perStudio, hosted } = snapshot;
   return (
     <>
-      <JsonLd data={homeStructuredData(overall.count >= MIN_REVIEWS_FOR_RATING ? { average: overall.average, count: overall.count } : null)} />
+      <JsonLd data={homeStructuredData(pricing, overall.count >= MIN_REVIEWS_FOR_RATING ? { average: overall.average, count: overall.count } : null)} />
       <Intro />
       <Hero proof={overall.count >= MIN_REVIEWS_FOR_RATING ? { average: overall.average, count: overall.count } : null} />
       <Manifesto hostedStays={hosted.stays} />

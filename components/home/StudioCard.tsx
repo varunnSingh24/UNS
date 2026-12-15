@@ -2,8 +2,10 @@
 
 import { ArrowUpRight, BedDouble, Maximize2, Users } from "lucide-react";
 import Link from "next/link";
+import { usePricing } from "@/components/layout/PricingContext";
 import { RatingBadge } from "@/components/reviews/RatingBadge";
 import { BlurImage } from "@/components/ui/blur-image";
+import { fromRate } from "@/lib/pricing";
 import { LOCATIONS, type Studio } from "@/lib/studios";
 import { cn, formatINR } from "@/lib/utils";
 
@@ -25,9 +27,10 @@ export function StudioCard({
 }) {
   const loc = LOCATIONS[studio.location];
   const muted = availability === "reserved" || availability === "too-many-guests";
+  const from = fromRate(usePricing(), studio.slug);
 
   return (
-    <Link href={`/studios/${studio.slug}`} data-cursor="View" className="group block focus-visible:outline-offset-8" aria-label={`${studio.name}, ${loc.name}. From ${formatINR(studio.rate)} per night.`}>
+    <Link href={`/studios/${studio.slug}`} data-cursor="View" className="group block focus-visible:outline-offset-8" aria-label={`${studio.name}, ${loc.name}. From ${formatINR(from)} per night.`}>
       <div
         className="relative aspect-[4/3] overflow-hidden bg-obsidian-2"
       >
@@ -85,7 +88,7 @@ export function StudioCard({
         </div>
         <div className="shrink-0 text-right">
           <p className="label mb-1">From</p>
-          <p className="font-serif text-2xl font-light text-champagne">{formatINR(studio.rate)}</p>
+          <p className="font-serif text-2xl font-light text-champagne">{formatINR(from)}</p>
           <p className="text-[0.65rem] uppercase tracking-[0.18em] text-ash">per night</p>
         </div>
       </div>
