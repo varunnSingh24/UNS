@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Lock, Minus, Plus, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Lock, MessageCircle, Minus, Plus, ShieldCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -37,6 +37,52 @@ const COUNTRY_CODES = [
 type FieldErrors = Partial<Record<keyof GuestDetailsInput, string>>;
 
 const ease = [0.22, 1, 0.36, 1] as const;
+// Steps swap quickly: a short fade out, then the next step settles in.
+const stepMotion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease } },
+  exit: { opacity: 0, transition: { duration: 0.12 } },
+} as const;
+
+/**
+ * The step's buttons. It stays pinned to the bottom of the screen until the guest reaches it, so the next
+ * action is always in view. On phones it runs edge to edge and the back button shrinks to an arrow.
+ */
+function ActionBar({
+  back,
+  total,
+  children,
+}: {
+  back?: { label: string; onClick: () => void; disabled?: boolean };
+  /** Shown beside the buttons from small tablets up; phones carry it on the button itself. */
+  total?: number | null;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="sticky bottom-0 z-30 -mx-[clamp(1.25rem,4vw,4rem)] mt-8 flex items-center gap-3 border-t border-alabaster/10 bg-obsidian/95 px-[clamp(1.25rem,4vw,4rem)] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:mx-0 sm:px-0 sm:py-5">
+      {back && (
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={back.onClick}
+          disabled={back.disabled}
+          aria-label={`Back to ${back.label.toLowerCase()}`}
+          className="w-14 shrink-0 px-0 sm:w-auto sm:px-9"
+        >
+          <ArrowLeft strokeWidth={1.25} /> <span className="hidden sm:inline">{back.label}</span>
+        </Button>
+      )}
+      {children}
+      {total != null && (
+        <p className="ml-auto hidden text-right sm:block">
+          <span className="label block">Total, incl. GST</span>
+          <span className="font-serif text-2xl font-light leading-tight text-champagne">{formatINR(total)}</span>
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function Checkout({ studio }: { studio: Studio }) {
   const params = useSearchParams();
@@ -131,8 +177,14 @@ export function Checkout({ studio }: { studio: Studio }) {
       next[key] ??= issue.message;
     }
     setErrors(next);
-    const first = Object.keys(next)[0];
-    document.getElementById(`field-${first}`)?.focus();
+    // Bring the first problem to the middle of the screen, clear of the pinned buttons, so its message is seen.
+    const field = document.getElementById(`field-${Object.keys(next)[0]}`);
+    if (field) {
+      field.focus({ preventScroll: true });
+      const offset = -Math.round(window.innerHeight / 3);
+      if (lenis) lenis.scrollTo(field, { offset });
+      else window.scrollTo({ top: field.getBoundingClientRect().top + window.scrollY + offset, behavior: "smooth" });
+    }
     return null;
   }
 
@@ -238,24 +290,60 @@ export function Checkout({ studio }: { studio: Studio }) {
   const input =
     "w-full border-0 border-b border-alabaster/20 bg-transparent px-0 py-3 text-base text-alabaster placeholder:text-ash/60 transition-colors focus:border-champagne focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger";
 
+  const guestsLabel = `${guests} guest${guests > 1 ? "s" : ""}`;
+  const guestPicker = (className: string) => (
+    <div className={cn("items-center justify-between gap-5", className)}>
+      <div>
+        <p className="label">Guests</p>
+        <p className="mt-1 text-xs text-stone">Up to {studio.maxGuests} here</p>
+      </div>
+      <div className="flex items-center gap-4">
+        <button type="button" aria-label="Fewer guests" onClick={() => setGuests((g) => Math.max(1, g - 1))} className="grid size-9 place-items-center border border-alabaster/15 hover:border-champagne hover:text-champagne">
+          <Minus className="size-3.5" />
+        </button>
+        <span className="w-4 text-center font-serif text-2xl" aria-live="polite">{guests}</span>
+        <button type="button" aria-label="More guests" onClick={() => setGuests((g) => Math.min(studio.maxGuests, g + 1))} className="grid size-9 place-items-center border border-alabaster/15 hover:border-champagne hover:text-champagne">
+          <Plus className="size-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="container-luxe pb-24 pt-28 md:pt-36">
+    <div className="container-luxe pb-24 pt-24 md:pt-28">
       <Link
         href={`/studios/${studio.slug}`}
-        className="mb-8 inline-flex items-center gap-3 py-2 text-[0.68rem] uppercase tracking-[0.24em] text-stone transition-colors hover:text-champagne"
+        className="mb-3 inline-flex items-center gap-3 py-2 text-[0.68rem] uppercase tracking-[0.24em] text-stone transition-colors hover:text-champagne"
       >
         <ArrowLeft className="size-4" strokeWidth={1.25} /> Back to {studio.name}
       </Link>
+      <h1 className="sr-only">Reserve {studio.name}</h1>
 
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         {/* Steps */}
         <div className="lg:col-span-7">
-          <p className="eyebrow mb-5">Direct reservation</p>
-          <h1 className="font-serif text-5xl font-light md:text-6xl">Reserve {studio.name}</h1>
+          {/* Phones and tablets: the stay at a glance, since the full summary sits below the form. */}
+          <div className="mb-5 flex items-center gap-4 border border-alabaster/10 bg-obsidian-2 p-3 lg:hidden">
+            <div className="relative size-14 shrink-0 overflow-hidden">
+              <BlurImage src={studio.images[0].src} alt="" fill sizes="56px" className="object-cover" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-serif text-lg font-light leading-tight">{studio.name}</p>
+              <p className="mt-1 truncate text-xs text-stone">
+                {complete ? `${formatShort(range.checkIn!)} – ${formatShort(range.checkOut!)}` : "Choose your dates"} · {guestsLabel}
+              </p>
+            </div>
+            {quote && (
+              <p className="shrink-0 text-right">
+                <span className="block font-serif text-xl font-light leading-none text-champagne">{formatINR(quote.total)}</span>
+                <span className="mt-1 block text-[0.58rem] uppercase tracking-[0.16em] text-ash">incl. GST</span>
+              </p>
+            )}
+          </div>
 
-          <ol ref={progress} className="mt-10 grid grid-cols-3 border-y border-alabaster/10" aria-label="Checkout progress">
+          <ol ref={progress} className="flex border-y border-alabaster/10" aria-label="Checkout progress">
             {STEPS.map((label, i) => (
-              <li key={label}>
+              <li key={label} className={cn(i === step ? "flex-1" : "shrink-0 pr-6 sm:flex-1 sm:pr-0")}>
                 <button
                   type="button"
                   disabled={i > step || busy}
@@ -269,40 +357,34 @@ export function Checkout({ studio }: { studio: Studio }) {
                   <span className={cn("grid size-6 shrink-0 place-items-center border text-[0.6rem]", i < step ? "border-champagne bg-champagne text-obsidian" : i === step ? "border-alabaster" : "border-alabaster/20")}>
                     {i < step ? <Check className="size-3" /> : i + 1}
                   </span>
-                  <span className="hidden sm:inline">{label}</span>
+                  <span className={cn(i !== step && "hidden sm:inline")}>{label}</span>
                   {i === step && <motion.span layoutId="step-line" className="absolute inset-x-0 -bottom-px h-px bg-champagne" />}
                 </button>
               </li>
             ))}
           </ol>
 
-          <div className="mt-12">
+          <div className="mt-7 md:mt-8">
             <AnimatePresence mode="wait">
               {step === 0 && (
-                <motion.section key="stay" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.5, ease }}>
-                  <h2 className="mb-8 font-serif text-3xl font-light">When will you stay?</h2>
-                  <div className="border border-alabaster/10 p-5 md:p-7">
+                <motion.section key="stay" {...stepMotion}>
+                  {/* Guests sits beside the heading from tablets up, so the pinned buttons never cover it; phones keep it under the calendar. */}
+                  <div className="mb-5 flex items-end justify-between gap-6 md:mb-6">
+                    <h2 className="font-serif text-2xl font-light md:text-3xl">When will you stay?</h2>
+                    {guestPicker("hidden sm:flex")}
+                  </div>
+                  <div className="border border-alabaster/10 p-4 md:p-6">
                     <RangeCalendar slug={studio.slug} value={range} onChange={setRange} />
                   </div>
-                  <div className="mt-8 flex items-center justify-between border-b border-alabaster/10 pb-6">
-                    <div>
-                      <p className="label">Guests</p>
-                      <p className="mt-1 text-sm text-stone">Up to {studio.maxGuests} at this residence</p>
-                    </div>
-                    <div className="flex items-center gap-5">
-                      <button type="button" aria-label="Fewer guests" onClick={() => setGuests((g) => Math.max(1, g - 1))} className="grid size-9 place-items-center border border-alabaster/15 hover:border-champagne hover:text-champagne">
-                        <Minus className="size-3.5" />
-                      </button>
-                      <span className="w-4 text-center font-serif text-2xl" aria-live="polite">{guests}</span>
-                      <button type="button" aria-label="More guests" onClick={() => setGuests((g) => Math.min(studio.maxGuests, g + 1))} className="grid size-9 place-items-center border border-alabaster/15 hover:border-champagne hover:text-champagne">
-                        <Plus className="size-3.5" />
-                      </button>
-                    </div>
-                  </div>
+                  {guestPicker("mt-6 flex sm:hidden")}
                   {complete && !available && <p className="mt-4 text-sm text-danger">Part of that stay is already reserved. Please choose different dates.</p>}
-                  <Button size="lg" className="mt-8" disabled={!quote} onClick={() => setStep(1)}>
-                    Continue to guest details <ArrowRight strokeWidth={1.25} />
-                  </Button>
+                  <ActionBar total={quote?.total}>
+                    <Button size="lg" className="flex-1 px-5 sm:flex-none sm:px-9" disabled={!quote} onClick={() => setStep(1)}>
+                      <span className="sm:hidden">{quote ? `Continue · ${formatINR(quote.total)}` : "Choose your dates"}</span>
+                      <span className="hidden sm:inline">Continue to guest details</span>
+                      <ArrowRight strokeWidth={1.25} />
+                    </Button>
+                  </ActionBar>
                 </motion.section>
               )}
 
@@ -310,18 +392,17 @@ export function Checkout({ studio }: { studio: Studio }) {
                 <motion.form
                   key="guest"
                   noValidate
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -16 }}
-                  transition={{ duration: 0.5, ease }}
+                  {...stepMotion}
+                  // Keep a field the guest is sent to (an error, or the keyboard's next) clear of the nav and the pinned buttons.
+                  className="[&_input]:scroll-mt-28 [&_input]:scroll-mb-32 [&_textarea]:scroll-mt-28 [&_textarea]:scroll-mb-32"
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (validateGuest()) setStep(2);
                   }}
                 >
-                  <h2 className="mb-2 font-serif text-3xl font-light">Who&rsquo;s checking in?</h2>
-                  <p className="mb-10 text-sm text-stone">Your confirmation and arrival PIN are sent to this email and WhatsApp number.</p>
-                  <div className="grid gap-8 md:grid-cols-2">
+                  <h2 className="mb-1.5 font-serif text-2xl font-light md:text-3xl">Who&rsquo;s checking in?</h2>
+                  <p className="mb-7 text-sm text-stone">Your confirmation and arrival PIN are sent to this email and WhatsApp number.</p>
+                  <div className="grid gap-6 md:grid-cols-2 md:gap-x-8">
                     <div className="md:col-span-2">
                       <label htmlFor="field-fullName" className="label">Full name</label>
                       <input id="field-fullName" autoComplete="name" className={input} value={guest.fullName} onChange={(e) => update("fullName", e.target.value)} aria-invalid={!!errors.fullName} aria-describedby="err-fullName" placeholder="As on your ID" />
@@ -346,7 +427,7 @@ export function Checkout({ studio }: { studio: Studio }) {
                     </div>
                     <div className="md:col-span-2">
                       <label htmlFor="field-specialRequests" className="label">Special requests <span className="normal-case tracking-normal text-ash/70">(optional)</span></label>
-                      <textarea id="field-specialRequests" rows={3} className={cn(input, "resize-none")} value={guest.specialRequests} onChange={(e) => update("specialRequests", e.target.value)} aria-invalid={!!errors.specialRequests} placeholder="Early check-in, airport transfer, a cot, dietary notes for the welcome hamper…" />
+                      <textarea id="field-specialRequests" rows={2}className={cn(input, "resize-none")} value={guest.specialRequests} onChange={(e) => update("specialRequests", e.target.value)} aria-invalid={!!errors.specialRequests} placeholder="Early check-in, airport transfer, a cot, dietary notes for the welcome hamper…" />
                       {errors.specialRequests && <p className="mt-2 text-xs text-danger">{errors.specialRequests}</p>}
                     </div>
                     <div className="md:col-span-2">
@@ -361,26 +442,26 @@ export function Checkout({ studio }: { studio: Studio }) {
                       {errors.consent && <p className="mt-2 text-xs text-danger">{errors.consent}</p>}
                     </div>
                   </div>
-                  <div className="mt-10 flex flex-wrap gap-3">
-                    <Button type="button" variant="outline" size="lg" onClick={() => setStep(0)}>
-                      <ArrowLeft strokeWidth={1.25} /> Dates
+                  <ActionBar back={{ label: "Dates", onClick: () => setStep(0) }} total={quote?.total}>
+                    <Button type="submit" size="lg" className="flex-1 px-5 sm:flex-none sm:px-9">
+                      <span className="sm:hidden">{quote ? `Continue · ${formatINR(quote.total)}` : "Continue"}</span>
+                      <span className="hidden sm:inline">Continue to payment</span>
+                      <ArrowRight strokeWidth={1.25} />
                     </Button>
-                    <Button type="submit" size="lg">
-                      Continue to payment <ArrowRight strokeWidth={1.25} />
-                    </Button>
-                  </div>
+                  </ActionBar>
                 </motion.form>
               )}
 
               {step === 2 && quote && (
-                <motion.section key="pay" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.5, ease }}>
-                  <h2 className="mb-8 font-serif text-3xl font-light">Review &amp; pay</h2>
-                  <dl className="grid gap-x-8 gap-y-6 border-y border-alabaster/10 py-8 sm:grid-cols-2">
+                <motion.section key="pay" {...stepMotion}>
+                  <h2 className="mb-5 font-serif text-2xl font-light md:mb-6 md:text-3xl">Review &amp; pay</h2>
+                  <dl className="grid gap-x-8 gap-y-5 border-y border-alabaster/10 py-6 sm:grid-cols-2">
                     {[
                       ["Guest", guest.fullName],
                       ["Contact", `${guest.email} · ${guest.countryCode} ${guest.whatsapp}`],
                       ["Check-in", `${formatLong(range.checkIn!)}, from 2:00 PM`],
                       ["Check-out", `${formatLong(range.checkOut!)}, by 11:00 AM`],
+                      ["Guests", `${guestsLabel}, ${quote.nightCount} night${quote.nightCount > 1 ? "s" : ""}`],
                     ].map(([k, v]) => (
                       <div key={k}>
                         <dt className="label">{k}</dt>
@@ -395,7 +476,7 @@ export function Checkout({ studio }: { studio: Studio }) {
                     )}
                   </dl>
 
-                  <div className="mt-8 flex items-start gap-4 border border-alabaster/10 bg-obsidian-2 p-5">
+                  <div className="mt-6 flex items-start gap-4 border border-alabaster/10 bg-obsidian-2 p-5">
                     <ShieldCheck className="mt-0.5 size-5 shrink-0 text-champagne" strokeWidth={1.25} />
                     <p className="text-sm leading-relaxed text-stone">
                       Payments are processed by Razorpay over 256-bit encryption: UPI, cards, net banking and wallets. Your
@@ -403,16 +484,13 @@ export function Checkout({ studio }: { studio: Studio }) {
                     </p>
                   </div>
 
-                  <div className="mt-10 flex flex-wrap gap-3">
-                    <Button type="button" variant="outline" size="lg" onClick={() => setStep(1)} disabled={busy}>
-                      <ArrowLeft strokeWidth={1.25} /> Details
-                    </Button>
-                    <Magnetic strength={0.15}>
-                      <Button size="lg" onClick={pay} disabled={busy} className="min-w-64">
+                  <ActionBar back={{ label: "Details", onClick: () => setStep(1), disabled: busy }}>
+                    <Magnetic strength={0.15} className="flex-1 sm:flex-none">
+                      <Button size="lg" onClick={pay} disabled={busy} className="w-full px-5 sm:min-w-64 sm:px-9">
                         <Lock strokeWidth={1.5} /> {busy ? "Opening secure checkout…" : `Pay ${formatINR(quote.total)} securely`}
                       </Button>
                     </Magnetic>
-                  </div>
+                  </ActionBar>
                 </motion.section>
               )}
             </AnimatePresence>
@@ -454,6 +532,17 @@ export function Checkout({ studio }: { studio: Studio }) {
                   </li>
                 ))}
               </ul>
+              {/* The floating concierge button is hidden here so it never covers the form; this takes its place. */}
+              <a
+                href={whatsappLink(
+                  `Hello, I'm booking ${studio.name}${complete ? ` for ${formatShort(range.checkIn!)} – ${formatShort(range.checkOut!)}` : ""} and have a question.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 flex items-center gap-2 border-t border-alabaster/10 pt-5 text-xs text-stone transition-colors hover:text-champagne"
+              >
+                <MessageCircle className="size-3.5" strokeWidth={1.5} /> Questions? Ask the concierge
+              </a>
             </div>
           </div>
         </aside>

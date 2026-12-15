@@ -32,10 +32,10 @@ async function CheckoutContent({ params }: { params: PageProps<"/book/[slug]">["
 
 function CheckoutSkeleton() {
   return (
-    <div className="container-luxe grid animate-pulse gap-12 pb-24 pt-36 lg:grid-cols-12" aria-busy="true" aria-label="Loading checkout">
+    <div className="container-luxe grid animate-pulse gap-12 pb-24 pt-[8.25rem] md:pt-[9.25rem] lg:grid-cols-12" aria-busy="true" aria-label="Loading checkout">
       <div className="space-y-6 lg:col-span-7">
-        <div className="h-4 w-40 bg-alabaster/5" />
-        <div className="h-16 w-3/4 bg-alabaster/5" />
+        <div className="h-20 bg-alabaster/5 lg:hidden" />
+        <div className="h-14 bg-alabaster/5" />
         <div className="h-[420px] bg-alabaster/5" />
       </div>
       <div className="h-[560px] bg-alabaster/5 lg:col-span-5" />

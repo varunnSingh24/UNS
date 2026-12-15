@@ -4,5 +4,5 @@
  * lingering stacking context is left behind once it finishes.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <div className="animate-[pageIn_0.9s_var(--ease-luxe)_backwards]">{children}</div>;
+  return <div className="animate-[pageIn_0.4s_var(--ease-luxe)_backwards]">{children}</div>;
 }

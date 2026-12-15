@@ -130,8 +130,17 @@ export function RangeCalendar({
       <div className={cn("grid gap-8", months > 1 && "md:grid-cols-2")}>
         {Array.from({ length: months }, (_, mi) => {
           const first = shiftMonth(firstMonth, mi);
-          const lead = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday-first
+          let lead = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday-first
           const count = daysInMonth(first);
+          // This month: start at the current week, so past weeks don't push bookable nights out of view.
+          let skip = 0;
+          if (first === base) {
+            const weekStart = Number(today.slice(8)) - ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7);
+            if (weekStart > 1) {
+              skip = weekStart - 1;
+              lead = 0;
+            }
+          }
           return (
             <div key={first} className={cn(mi > 0 && "hidden md:block")}>
               <p className="mb-3 text-center font-serif text-xl font-light">{monthFmt.format(new Date(`${first}T00:00:00Z`))}</p>
@@ -144,8 +153,8 @@ export function RangeCalendar({
                 {Array.from({ length: lead }, (_, i) => (
                   <span key={`lead-${i}`} />
                 ))}
-                {Array.from({ length: count }, (_, di) => {
-                  const iso = addDays(first, di);
+                {Array.from({ length: count - skip }, (_, di) => {
+                  const iso = addDays(first, di + skip);
                   const s = state(iso);
                   return (
                     <button

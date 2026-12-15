@@ -40,8 +40,9 @@ export function ConciergeChat() {
   // so rendering this there caused a hydration mismatch. It fades in late anyway, so nothing is lost.
   const inBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
 
-  // On the homepage, wait for the opening sequence; elsewhere show straight away.
-  const ready = inBrowser && (introDone || pathname !== "/");
+  // On the homepage, wait for the opening sequence; elsewhere show straight away. Never on the booking page,
+  // where it would sit over the form (the booking summary has its own concierge link).
+  const ready = inBrowser && !pathname.startsWith("/book/") && (introDone || pathname !== "/");
 
   return (
     <AnimatePresence>

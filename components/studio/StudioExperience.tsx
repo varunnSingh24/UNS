@@ -24,6 +24,26 @@ import { LocationGallery } from "./LocationGallery";
 import { StickySplit } from "./StickySplit";
 import { useStudioStay } from "./useStudioStay";
 
+/** The chosen nights, the total and the way on to checkout. */
+function StaySummary({ studio }: { studio: Studio }) {
+  const stay = useStudioStay(studio);
+  if (!stay.quote) return null;
+  return (
+    <>
+      <p className="label">Your stay</p>
+      <p className="mt-2 font-serif text-2xl font-light">
+        {formatShort(stay.checkIn!)} – {formatShort(stay.checkOut!)} · {stay.quote.nightCount} night{stay.quote.nightCount > 1 ? "s" : ""}
+      </p>
+      <p className="mt-1 font-serif text-4xl font-light text-champagne">{formatINR(stay.quote.total)}</p>
+      <Magnetic className="mt-6">
+        <Button asChild size="lg">
+          <Link href={stay.bookHref}>Book Now</Link>
+        </Button>
+      </Magnetic>
+    </>
+  );
+}
+
 function MobileBookBar({ studio, onPickDates }: { studio: Studio; onPickDates: () => void }) {
   const stay = useStudioStay(studio);
   return (
@@ -73,10 +93,13 @@ export function StudioExperience({
   const lenis = useLenis();
   const stay = useStudioStay(studio);
 
+  // Below the large-screen layout the heading sits above the calendar, so go to the calendar itself.
   function pickDates() {
-    const target = document.getElementById("availability");
-    if (lenis && target) lenis.scrollTo(target, { offset: -100 });
-    else target?.scrollIntoView({ behavior: "smooth" });
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
+    const target = document.getElementById(wide ? "availability" : "availability-calendar");
+    const offset = wide ? -100 : -96;
+    if (lenis && target) lenis.scrollTo(target, { offset });
+    else if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + offset, behavior: "smooth" });
   }
 
   const facts = [
@@ -210,28 +233,26 @@ export function StudioExperience({
               Struck-through dates are already reserved. Select check-in, then check-out. Your total updates instantly,
               GST included.
             </p>
+            {/* Large screens only: below that the calendar comes after this column, and the total appearing here would push it down mid-tap. */}
             {stay.quote && (
-              <FadeUp className="mt-10 border-t border-alabaster/10 pt-8">
-                <p className="label">Your stay</p>
-                <p className="mt-2 font-serif text-2xl font-light">
-                  {formatShort(stay.checkIn!)} – {formatShort(stay.checkOut!)} · {stay.quote.nightCount} night{stay.quote.nightCount > 1 ? "s" : ""}
-                </p>
-                <p className="mt-1 font-serif text-4xl font-light text-champagne">{formatINR(stay.quote.total)}</p>
-                <Magnetic className="mt-6">
-                  <Button asChild size="lg">
-                    <Link href={stay.bookHref}>Book Now</Link>
-                  </Button>
-                </Magnetic>
+              <FadeUp className="mt-10 hidden border-t border-alabaster/10 pt-8 lg:block">
+                <StaySummary studio={studio} />
               </FadeUp>
             )}
             {stay.complete && !stay.available && (
               <p className="mt-8 text-sm text-danger">Some of your previously selected nights are reserved here. Pick new dates.</p>
             )}
           </div>
-          <div className="border border-alabaster/10 p-5 md:p-8 lg:col-span-8">
+          <div id="availability-calendar" className="border border-alabaster/10 p-5 md:p-8 lg:col-span-8">
             <RangeCalendar slug={studio.slug} value={{ checkIn: stay.checkIn, checkOut: stay.checkOut }} onChange={stay.setRange} />
           </div>
         </div>
+        {/* Tablets: the total goes under the calendar (phones have the booking card there instead). */}
+        {stay.quote && (
+          <div className="mt-10 hidden border-t border-alabaster/10 pt-8 md:block lg:hidden">
+            <StaySummary studio={studio} />
+          </div>
+        )}
         <div className="mt-12 md:hidden">
           <BookingCard studio={studio} onPickDates={pickDates} />
         </div>

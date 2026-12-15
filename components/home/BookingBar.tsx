@@ -20,20 +20,33 @@ export function BookingBar() {
   const { introDone } = useIntro();
   const { isRangeAvailable } = useAvailability();
   const [open, setOpen] = useState(false);
+  // Set when Search opened the calendar: once both dates are picked, the search runs by itself.
+  const [searchAfterDates, setSearchAfterDates] = useState(false);
 
   const nights = search.checkIn && search.checkOut ? nightsBetween(search.checkIn, search.checkOut) : 0;
 
-  function submit() {
-    if (!search.checkIn || !search.checkOut) {
-      setOpen(true);
+  function openCalendar(thenSearch: boolean) {
+    setSearchAfterDates(thenSearch);
+    setOpen(true);
+  }
+
+  function closeCalendar(range: { checkIn: string | null; checkOut: string | null }) {
+    setOpen(false);
+    if (searchAfterDates && range.checkIn && range.checkOut) submit(range.checkIn, range.checkOut);
+    setSearchAfterDates(false);
+  }
+
+  function submit(checkIn = search.checkIn, checkOut = search.checkOut) {
+    if (!checkIn || !checkOut) {
+      openCalendar(true);
       return;
     }
     markSearched();
     const pool = STUDIOS.filter((s) => search.location === "all" || s.location === search.location);
-    const free = pool.filter((s) => s.maxGuests >= search.guests && isRangeAvailable(s.slug, search.checkIn!, search.checkOut!));
+    const free = pool.filter((s) => s.maxGuests >= search.guests && isRangeAvailable(s.slug, checkIn, checkOut));
     if (free.length) {
       toast.success(`${free.length} residence${free.length > 1 ? "s" : ""} available`, {
-        description: `${formatShort(search.checkIn)} – ${formatShort(search.checkOut)} · ${search.guests} guest${search.guests > 1 ? "s" : ""}`,
+        description: `${formatShort(checkIn)} – ${formatShort(checkOut)} · ${search.guests} guest${search.guests > 1 ? "s" : ""}`,
       });
     } else {
       toast("Fully reserved for those dates", { description: "Try shifting by a night, or ask the concierge to waitlist you." });
@@ -68,7 +81,7 @@ export function BookingBar() {
         </span>
       </label>
 
-      <button type="button" onClick={() => setOpen(true)} className={`${field} col-span-2 border-b border-alabaster/10 lg:col-span-1 lg:border-b-0`}>
+      <button type="button" onClick={() => openCalendar(false)} className={`${field} col-span-2 border-b border-alabaster/10 lg:col-span-1 lg:border-b-0`}>
         <span className="label flex items-center gap-2">
           <CalendarDays className="size-3.5" strokeWidth={1.25} /> Check-in — Check-out
         </span>
@@ -107,14 +120,14 @@ export function BookingBar() {
 
       <div className="flex items-center p-2.5">
         <Magnetic className="w-full" strength={0.18}>
-          <Button size="lg" onClick={submit} className="h-full min-h-14 w-full">
+          <Button size="lg" onClick={() => submit()} className="h-full min-h-14 w-full">
             <Search strokeWidth={1.5} /> <span className="hidden sm:inline">Check Availability</span>
             <span className="sm:hidden">Search</span>
           </Button>
         </Magnetic>
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : closeCalendar(search))}>
         <DialogContent className="max-w-3xl">
           <DialogTitle className="font-serif text-3xl font-light">When are you arriving?</DialogTitle>
           <DialogDescription className="mt-1 mb-6 text-sm text-stone">Choose check-in, then check-out. Up to 30 nights.</DialogDescription>
@@ -122,14 +135,14 @@ export function BookingBar() {
             value={{ checkIn: search.checkIn, checkOut: search.checkOut }}
             onChange={(r) => {
               setSearch(r);
-              if (r.checkIn && r.checkOut) setTimeout(() => setOpen(false), 280);
+              if (r.checkIn && r.checkOut) setTimeout(() => closeCalendar(r), 280);
             }}
           />
           <div className="mt-6 flex justify-between border-t border-alabaster/10 pt-5">
             <Button variant="ghost" size="sm" className="px-0" onClick={() => setSearch({ checkIn: null, checkOut: null })}>
               Clear dates
             </Button>
-            <Button size="sm" disabled={!search.checkIn || !search.checkOut} onClick={() => setOpen(false)}>
+            <Button size="sm" disabled={!search.checkIn || !search.checkOut} onClick={() => closeCalendar(search)}>
               Done
             </Button>
           </div>
