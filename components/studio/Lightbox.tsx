@@ -2,14 +2,45 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { useCallback, useEffect } from "react";
+import { useVelocityLean } from "@/components/motion/VelocityTilt";
 import { BlurImage } from "@/components/ui/blur-image";
 import { isSmallPhoto } from "@/lib/photos";
+import { originFromLastPress } from "@/lib/pointer-origin";
 import type { StudioImage } from "@/lib/studios";
 import { cn } from "@/lib/utils";
 
-/** Full-screen gallery with keyboard, swipe and thumbnail navigation. */
+/** One photo. While it's dragged it tilts in the direction of the swipe, harder the faster it goes. */
+function Slide({ img, go }: { img: StudioImage; go: (delta: number) => void }) {
+  const reduce = useReducedMotion();
+  const x = useMotionValue(0);
+  const rotate = useVelocityLean(x, 5, 2000);
+  return (
+    <motion.figure
+      className="absolute inset-0 px-4 md:px-24"
+      style={{ x, rotate: reduce ? 0 : rotate }}
+      initial={{ opacity: 0, scale: 1.04 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      drag="x"
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.2}
+      onDragEnd={(_, info) => {
+        if (info.offset.x < -80) go(1);
+        if (info.offset.x > 80) go(-1);
+      }}
+    >
+      <div className={cn("relative mx-auto h-full w-full", isSmallPhoto(img.src) && "max-w-[880px]")}>
+        <BlurImage src={img.src} alt={img.alt} fill sizes="100vw" quality={82} className="object-contain" draggable={false} />
+      </div>
+      <figcaption className="absolute inset-x-0 -bottom-1 text-center font-serif text-lg italic text-stone">{img.caption}</figcaption>
+    </motion.figure>
+  );
+}
+
+/** Full-screen gallery with keyboard, swipe and thumbnail navigation. It opens out of the photo that was tapped. */
 export function Lightbox({
   images,
   index,
@@ -47,8 +78,13 @@ export function Lightbox({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-obsidian/97 data-[state=open]:animate-[fadeIn_.4s_ease]" />
-        <DialogPrimitive.Content data-lenis-prevent className="fixed inset-0 z-[81] flex flex-col outline-none" aria-describedby={undefined}>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-obsidian/97 data-[state=open]:animate-[fadeIn_.4s_ease] data-[state=closed]:animate-[fadeOut_.25s_ease-in_forwards]" />
+        <DialogPrimitive.Content
+          ref={originFromLastPress}
+          data-lenis-prevent
+          className="fixed inset-0 z-[81] flex flex-col outline-none data-[state=open]:animate-[dialogIn_.55s_var(--ease-luxe)] data-[state=closed]:animate-[dialogOut_.25s_ease-in_forwards]"
+          aria-describedby={undefined}
+        >
           <DialogPrimitive.Title className="sr-only">{title} gallery</DialogPrimitive.Title>
           <div className="flex items-center justify-between px-5 py-4 md:px-8">
             <p className="label">
@@ -62,28 +98,7 @@ export function Lightbox({
 
           <div className="relative flex-1">
             <AnimatePresence initial={false} mode="popLayout">
-              {img && (
-                <motion.figure
-                  key={img.src}
-                  className="absolute inset-0 px-4 md:px-24"
-                  initial={{ opacity: 0, scale: 1.04 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  drag="x"
-                  dragConstraints={{ left: 0, right: 0 }}
-                  dragElastic={0.2}
-                  onDragEnd={(_, info) => {
-                    if (info.offset.x < -80) go(1);
-                    if (info.offset.x > 80) go(-1);
-                  }}
-                >
-                  <div className={cn("relative mx-auto h-full w-full", isSmallPhoto(img.src) && "max-w-[880px]")}>
-                    <BlurImage src={img.src} alt={img.alt} fill sizes="100vw" quality={82} className="object-contain" draggable={false} />
-                  </div>
-                  <figcaption className="absolute inset-x-0 -bottom-1 text-center font-serif text-lg italic text-stone">{img.caption}</figcaption>
-                </motion.figure>
-              )}
+              {img && <Slide key={img.src} img={img} go={go} />}
             </AnimatePresence>
             <button
               type="button"

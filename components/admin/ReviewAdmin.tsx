@@ -2,7 +2,7 @@
 
 import { Eye, EyeOff, Star } from "lucide-react";
 import { useActionState, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { ProgressButton } from "@/components/ui/progress-button";
 import { importReview, replyToReview, requestReview, setReviewVisibility, toggleFeatured } from "@/lib/admin/actions";
 import { LOCATIONS, STUDIOS } from "@/lib/studios";
 
@@ -22,7 +22,9 @@ export function ReplyForm({ id, initial }: { id: string; initial: string | null 
         className="mt-2 w-full resize-none border border-alabaster/15 bg-transparent p-3 text-sm outline-none focus:border-champagne"
       />
       <div className="mt-2 flex items-center gap-4">
-        <Button type="submit" variant="outline" size="sm" disabled={pending}>{pending ? "Saving…" : initial ? "Update reply" : "Publish reply"}</Button>
+        <ProgressButton type="submit" variant="outline" size="sm" pending={pending} pendingLabel="Saving…" succeeded={state?.ok ? state : null} successLabel="Saved">
+          {initial ? "Update reply" : "Publish reply"}
+        </ProgressButton>
         {state?.message && <span role="status" className="text-xs text-success">{state.message}</span>}
         {state?.error && <span role="alert" className="text-xs text-danger">{state.error}</span>}
       </div>
@@ -56,7 +58,9 @@ export function InviteButton({ orderId, invited }: { orderId: string; invited: b
   return (
     <form action={action} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="orderId" value={orderId} />
-      <Button type="submit" variant="outline" size="sm" disabled={pending}>{pending ? "Sending…" : invited ? "Email again" : "Email invitation"}</Button>
+      <ProgressButton type="submit" variant="outline" size="sm" pending={pending} pendingLabel="Sending…" succeeded={state?.ok ? state : null} successLabel="Sent">
+        {invited ? "Email again" : "Email invitation"}
+      </ProgressButton>
       {state?.message && <span role="status" className="text-xs text-success">{state.message}</span>}
       {state?.error && <span role="alert" className="text-xs text-danger">{state.error}</span>}
     </form>
@@ -121,7 +125,9 @@ export function ImportForm() {
         <span>This is a real review from a real guest, copied unedited, and I&rsquo;m entitled to publish it. It will be labelled with where it came from.</span>
       </label>
       <div className="flex flex-wrap items-center gap-4 md:col-span-2">
-        <Button type="submit" size="md" disabled={pending}>{pending ? "Adding…" : "Add this review"}</Button>
+        <ProgressButton type="submit" size="md" pending={pending} pendingLabel="Adding…" succeeded={state?.ok ? state : null} successLabel="Added">
+          Add this review
+        </ProgressButton>
         {state?.message && <span role="status" className="text-sm text-success">{state.message}</span>}
         {state?.error && <span role="alert" className="text-sm text-danger">{state.error}</span>}
       </div>

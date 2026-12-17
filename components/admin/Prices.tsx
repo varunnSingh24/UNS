@@ -1,13 +1,18 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { PillGroup } from "@/components/ui/pill-group";
+import { ProgressButton } from "@/components/ui/progress-button";
 import { addSpecialRate, saveRates } from "@/lib/admin/actions";
 import { gstRateFor, type RateCard } from "@/lib/pricing";
 import { LOCATIONS, STUDIOS } from "@/lib/studios";
 import { formatINR } from "@/lib/utils";
 
 const field = "w-full border border-alabaster/15 bg-obsidian px-3 py-2.5 text-sm outline-none [color-scheme:dark] focus:border-champagne";
+const MODES = [
+  { value: "fixed", label: "Set to ₹" },
+  { value: "percent", label: "Change by %" },
+] as const;
 const withGst = (n: number) => (n > 0 ? n + Math.round(n * gstRateFor(n)) : 0);
 
 function Message({ state }: { state: { error?: string; message?: string } | null }) {
@@ -72,9 +77,9 @@ export function RatesForm({ rates, saved }: { rates: Record<string, RateCard>; s
         </table>
       </div>
       <div className="flex flex-wrap items-center gap-5 border-t border-alabaster/10 p-5">
-        <Button type="submit" size="md" disabled={pending}>
-          {pending ? "Saving…" : "Save prices"}
-        </Button>
+        <ProgressButton type="submit" size="md" pending={pending} pendingLabel="Saving…" succeeded={state?.ok ? state : null} successLabel="Saved">
+          Save prices
+        </ProgressButton>
         <Message state={state} />
       </div>
     </form>
@@ -114,11 +119,16 @@ export function SpecialRateForm({ today }: { today: string }) {
       </div>
       <fieldset>
         <legend className="label">Price</legend>
+        <PillGroup
+          name="mode"
+          label="Kind of special price"
+          value={mode}
+          onChange={setMode}
+          options={MODES}
+          className="mt-2 gap-0"
+          itemClassName="flex-1 px-2 py-2"
+        />
         <div className="mt-2 flex">
-          <select name="mode" value={mode} onChange={(e) => setMode(e.target.value as "fixed" | "percent")} aria-label="Kind of special price" className={`${field} w-auto shrink-0 border-r-0`}>
-            <option value="fixed">Set to ₹</option>
-            <option value="percent">Change by %</option>
-          </select>
           <input
             name="value"
             type="number"
@@ -137,9 +147,9 @@ export function SpecialRateForm({ today }: { today: string }) {
         <input id="sp-label" name="label" maxLength={40} placeholder="Diwali" className={`mt-2 ${field}`} />
       </div>
       <div className="flex flex-wrap items-center gap-5 md:col-span-2 xl:col-span-5">
-        <Button type="submit" size="md" disabled={pending}>
-          {pending ? "Adding…" : "Add special price"}
-        </Button>
+        <ProgressButton type="submit" size="md" pending={pending} pendingLabel="Adding…" succeeded={state?.ok ? state : null} successLabel="Added">
+          Add special price
+        </ProgressButton>
         <Message state={state} />
       </div>
     </form>

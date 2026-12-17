@@ -1,6 +1,8 @@
+import { ScrollSkew } from "@/components/motion/VelocityTilt";
+
 const WORDS = ["Lodha Belmondo", "Vishal Nagar", "Hotel-grade linen", "Concierge, any hour", "300 Mbps fibre", "Nine residences", "Book direct"];
 
-/** Slow editorial ribbon. Pure CSS; stops for reduced motion. */
+/** Slow editorial ribbon (pure CSS) that leans with the speed of the page scroll. Both stop for reduced motion. */
 export function Marquee() {
   const row = (
     <ul className="flex shrink-0 items-center" aria-hidden>
@@ -23,10 +25,12 @@ export function Marquee() {
   return (
     <section aria-label="Urban Nova Stays at a glance" className="overflow-hidden border-y border-alabaster/10 py-10 md:py-14">
       <p className="sr-only">{WORDS.join(", ")}</p>
-      <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
-        {row}
-        {row}
-      </div>
+      <ScrollSkew>
+        <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
+          {row}
+          {row}
+        </div>
+      </ScrollSkew>
     </section>
   );
 }

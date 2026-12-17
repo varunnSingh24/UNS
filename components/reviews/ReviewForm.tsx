@@ -2,7 +2,8 @@
 
 import { ArrowUpRight, Check } from "lucide-react";
 import { useActionState, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { PillGroup } from "@/components/ui/pill-group";
+import { ProgressButton } from "@/components/ui/progress-button";
 import { submitReview } from "@/lib/review-actions";
 import { TRIP_LABELS } from "@/lib/review-format";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ export function ReviewForm({ token, studioName, stayLabel, defaultName, googleUr
   const [title, setTitle] = useState("");
   const [name, setName] = useState(defaultName);
   const [city, setCity] = useState("");
-  const [trip, setTrip] = useState("");
+  const [trip, setTrip] = useState<keyof typeof TRIP_LABELS | "">("");
   const [consent, setConsent] = useState(false);
   const fe = state?.fieldErrors ?? {};
   const shown = hover || rating;
@@ -103,16 +104,14 @@ export function ReviewForm({ token, studioName, stayLabel, defaultName, googleUr
 
       <fieldset>
         <legend className="label">What kind of trip was it? <span className="normal-case tracking-normal text-ash/70">(optional)</span></legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {(Object.keys(TRIP_LABELS) as (keyof typeof TRIP_LABELS)[]).map((k) => (
-            <label key={k} className="cursor-pointer">
-              <input type="radio" name="tripType" value={k} checked={trip === k} onChange={() => setTrip(k)} className="peer sr-only" />
-              <span className="inline-block border border-alabaster/15 px-4 py-2.5 text-[0.68rem] uppercase tracking-[0.18em] text-stone transition-colors peer-checked:border-champagne peer-checked:bg-champagne peer-checked:text-obsidian peer-focus-visible:outline peer-focus-visible:outline-1 peer-focus-visible:outline-champagne">
-                {TRIP_LABELS[k]}
-              </span>
-            </label>
-          ))}
-        </div>
+        <PillGroup
+          name="tripType"
+          label="What kind of trip was it?"
+          value={trip}
+          onChange={setTrip}
+          options={(Object.keys(TRIP_LABELS) as (keyof typeof TRIP_LABELS)[]).map((k) => ({ value: k, label: TRIP_LABELS[k] }))}
+          className="mt-3 gap-2"
+        />
       </fieldset>
 
       <div className="grid gap-8 md:grid-cols-2">
@@ -138,9 +137,9 @@ export function ReviewForm({ token, studioName, stayLabel, defaultName, googleUr
       {state?.error && !Object.keys(fe).length && <p role="alert" className="text-sm text-danger">{state.error}</p>}
 
       <div className="flex flex-wrap items-center gap-6">
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Publishing…" : "Publish my review"}
-        </Button>
+        <ProgressButton type="submit" size="lg" pending={pending} pendingLabel="Publishing…">
+          Publish my review
+        </ProgressButton>
         <p className="text-xs text-ash">{stayLabel}</p>
       </div>
     </form>

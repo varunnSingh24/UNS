@@ -23,6 +23,7 @@ import { BookingCard } from "./BookingCard";
 import { FloorPlan } from "./FloorPlan";
 import { Lightbox } from "./Lightbox";
 import { LocationGallery } from "./LocationGallery";
+import { SaveHeart } from "./SaveHeart";
 import { StickySplit } from "./StickySplit";
 import { useStudioStay } from "./useStudioStay";
 
@@ -134,6 +135,7 @@ export function StudioExperience({
             <RatingBadge average={rating.average} count={rating.count} />
           </a>
         )}
+        <SaveHeart slug={studio.slug} name={studio.name} withLabel />
       </div>
       <LineReveal as="h1" immediate delay={0.4} className="font-serif text-[clamp(2.9rem,5.4vw,5.5rem)] font-light leading-[1]" lines={[studio.name]} />
       <p className="mt-5 max-w-xl text-balance font-serif text-xl font-light italic text-champagne-soft md:text-2xl">{studio.tagline}</p>

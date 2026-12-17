@@ -1,6 +1,6 @@
-import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { BlockForm } from "@/components/admin/BlockForm";
+import { HoldButton } from "@/components/ui/hold-button";
 import { Empty, PageHeader, stayLabel, studioLabel, studioSub } from "@/components/admin/ui";
 import { deleteBlock } from "@/lib/admin/actions";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -44,9 +44,9 @@ export default async function AdminBlocks() {
               </div>
               <form action={deleteBlock}>
                 <input type="hidden" name="id" value={k.id} />
-                <button type="submit" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-ash transition-colors hover:text-danger">
-                  <Trash2 className="size-3.5" strokeWidth={1.5} /> Reopen
-                </button>
+                <HoldButton size="sm" ms={800} holdingLabel="Keep holding…" pendingLabel="Reopening…">
+                  Hold to reopen
+                </HoldButton>
               </form>
             </li>
           ))}

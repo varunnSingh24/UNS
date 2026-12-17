@@ -2,15 +2,19 @@
 
 import { X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { useState } from "react";
 import { useAvailability } from "@/components/layout/AvailabilityContext";
 import { useSearch, type LocationFilter } from "@/components/layout/SearchContext";
 import { FadeUp, LineReveal } from "@/components/motion/Reveal";
+import { pillSpring } from "@/components/ui/pill-group";
+import { useSaved } from "@/hooks/use-saved";
 import { formatShort } from "@/lib/dates";
 import { STUDIOS, studiosByLocation } from "@/lib/studios";
 import { cn } from "@/lib/utils";
 import { StudioCard, type CardAvailability } from "./StudioCard";
 
-const TABS: { id: LocationFilter; label: string }[] = [
+type Tab = LocationFilter | "saved";
+const TABS: { id: Tab; label: string }[] = [
   { id: "all", label: `All ${STUDIOS.length} Studios` },
   { id: "lodha-belmondo", label: `Lodha Belmondo (${studiosByLocation("lodha-belmondo").length})` },
   { id: "vishal-nagar", label: `Vishal Nagar (${studiosByLocation("vishal-nagar").length})` },
@@ -25,16 +29,30 @@ const FRAME = {
   third: { span: "md:col-span-4", wide: false },
   thirdLow: { span: "md:col-span-4 md:pt-16", wide: false },
 };
-const RHYTHM: Record<LocationFilter, (typeof FRAME)[keyof typeof FRAME][]> = {
+const RHYTHM: Record<Tab, (typeof FRAME)[keyof typeof FRAME][]> = {
   all: [FRAME.wide, FRAME.halfLow, FRAME.third, FRAME.thirdLow, FRAME.third, FRAME.wide, FRAME.halfLow, FRAME.half, FRAME.wideLow],
   "lodha-belmondo": [FRAME.third, FRAME.thirdLow, FRAME.third],
   "vishal-nagar": [FRAME.third, FRAME.thirdLow, FRAME.third],
+  saved: [FRAME.third, FRAME.thirdLow, FRAME.third],
 };
 
 export function Collection({ ratings = {} }: { ratings?: Record<string, { average: number; count: number }> }) {
   const { search, setSearch, searched } = useSearch();
   const { ready, isRangeAvailable } = useAvailability();
-  const filtered = STUDIOS.filter((s) => search.location === "all" || s.location === search.location);
+  const { saved } = useSaved();
+  // The "Saved" tab only exists while something is saved; emptying the shortlist falls back to the location.
+  const [savedTab, setSavedTab] = useState(false);
+  // Choosing a location in the search bar above means "show me that location".
+  const [lastLocation, setLastLocation] = useState(search.location);
+  if (lastLocation !== search.location) {
+    setLastLocation(search.location);
+    setSavedTab(false);
+  }
+  if (savedTab && saved.length === 0) setSavedTab(false);
+  const showSaved = savedTab && saved.length > 0;
+  const tab: Tab = showSaved ? "saved" : search.location;
+  const tabs = saved.length ? [...TABS, { id: "saved" as const, label: `Saved (${saved.length})` }] : TABS;
+  const filtered = STUDIOS.filter((s) => (showSaved ? saved.includes(s.slug) : search.location === "all" || s.location === search.location));
   const hasDates = ready && searched && search.checkIn && search.checkOut;
 
   function availability(slug: string, maxGuests: number): CardAvailability {
@@ -69,25 +87,24 @@ export function Collection({ ratings = {} }: { ratings?: Record<string, { averag
         <LayoutGroup>
           <div className="sticky top-[76px] z-30 -mx-[clamp(1.25rem,4vw,4rem)] mb-12 flex flex-col gap-4 border-y border-alabaster/10 bg-obsidian/85 px-[clamp(1.25rem,4vw,4rem)] py-3 backdrop-blur-xl md:flex-row md:items-center md:justify-between">
             <div role="tablist" aria-label="Filter by location" className="no-scrollbar -mx-1 flex overflow-x-auto">
-              {TABS.map((t) => {
-                const selected = search.location === t.id;
+              {tabs.map((t) => {
+                const selected = tab === t.id;
                 return (
                   <button
                     key={t.id}
                     role="tab"
                     aria-selected={selected}
-                    onClick={() => setSearch({ location: t.id })}
+                    onClick={() => {
+                      setSavedTab(t.id === "saved");
+                      if (t.id !== "saved") setSearch({ location: t.id });
+                    }}
                     className={cn(
                       "relative shrink-0 px-4 py-3 text-[0.68rem] font-medium uppercase tracking-[0.22em] transition-colors duration-300",
                       selected ? "text-obsidian" : "text-stone hover:text-alabaster"
                     )}
                   >
                     {selected && (
-                      <motion.span
-                        layoutId="tab-pill"
-                        className="absolute inset-0 bg-champagne"
-                        transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                      />
+                      <motion.span layoutId="tab-pill" className="absolute inset-0 bg-champagne" transition={pillSpring} />
                     )}
                     <span className="relative">{t.label}</span>
                   </button>
@@ -115,7 +132,7 @@ export function Collection({ ratings = {} }: { ratings?: Record<string, { averag
           <motion.ul layout className="grid gap-x-8 gap-y-16 md:grid-cols-12 md:gap-y-24">
             <AnimatePresence mode="popLayout">
               {ordered.map((studio, i) => {
-                const r = RHYTHM[search.location][i % RHYTHM[search.location].length];
+                const r = RHYTHM[tab][i % RHYTHM[tab].length];
                 return (
                   <motion.li
                     key={studio.slug}

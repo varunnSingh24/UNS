@@ -4,6 +4,7 @@ import { ArrowUpRight, BedDouble, Maximize2, Users } from "lucide-react";
 import Link from "next/link";
 import { usePricing } from "@/components/layout/PricingContext";
 import { RatingBadge } from "@/components/reviews/RatingBadge";
+import { SaveHeart } from "@/components/studio/SaveHeart";
 import { BlurImage } from "@/components/ui/blur-image";
 import { fromRate } from "@/lib/pricing";
 import { LOCATIONS, type Studio } from "@/lib/studios";
@@ -29,8 +30,15 @@ export function StudioCard({
   const muted = availability === "reserved" || availability === "too-many-guests";
   const from = fromRate(usePricing(), studio.slug);
 
+  // The whole card is the link (its box is stretched over the card), so the heart can sit beside it as its own button.
   return (
-    <Link href={`/studios/${studio.slug}`} data-cursor="View" className="group block focus-visible:outline-offset-8" aria-label={`${studio.name}, ${loc.name}. From ${formatINR(from)} per night.`}>
+    <article className="group relative">
+      <Link
+        href={`/studios/${studio.slug}`}
+        data-cursor="View"
+        className="absolute inset-0 z-[1] focus-visible:outline-offset-8"
+        aria-label={`${studio.name}, ${loc.name}. From ${formatINR(from)} per night.`}
+      />
       <div
         className="relative aspect-[4/3] overflow-hidden bg-obsidian-2"
       >
@@ -86,12 +94,14 @@ export function StudioCard({
             <li className="flex items-center gap-1.5"><BedDouble className="size-3" strokeWidth={1.25} /> {studio.bed}</li>
           </ul>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="flex shrink-0 flex-col items-end text-right">
+          {/* Off the photo (photos stay clean), level with the location line, and above the card's link. */}
+          <SaveHeart slug={studio.slug} name={studio.name} className="relative z-[2] -mr-2.5 -mt-3 mb-0.5" />
           <p className="label mb-1">From</p>
           <p className="font-serif text-2xl font-light text-champagne">{formatINR(from)}</p>
           <p className="text-[0.65rem] uppercase tracking-[0.18em] text-ash">per night</p>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

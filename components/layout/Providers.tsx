@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
 import { Suspense } from "react";
 import { Toaster } from "sonner";
 import { CursorFollower } from "@/components/motion/CursorFollower";
@@ -11,7 +12,9 @@ import { SearchProvider } from "./SearchContext";
 import { SmoothScroll } from "./SmoothScroll";
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  // Visitors who ask their device for less motion get no sliding or gliding (fades stay), site-wide.
   return (
+    <MotionConfig reducedMotion="user">
     <SmoothScroll>
       <IntroProvider>
       <AvailabilityProvider>
@@ -37,5 +40,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
       </AvailabilityProvider>
       </IntroProvider>
     </SmoothScroll>
+    </MotionConfig>
   );
 }

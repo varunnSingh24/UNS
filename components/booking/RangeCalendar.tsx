@@ -26,6 +26,57 @@ function daysInMonth(first: string) {
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 }
 
+const legendText = "text-[0.65rem] uppercase tracking-[0.16em]";
+
+/**
+ * Stand-in drawn with the calendar's own spacing (header, month name, weekday row, day grid, key), so when
+ * the real one arrives it lands on the same shapes instead of pushing the page about.
+ */
+export function CalendarSkeleton({ months = 2, legend = false, className }: { months?: number; legend?: boolean; className?: string }) {
+  return (
+    <div className={cn("select-none", className)} aria-busy="true" aria-label="Loading availability">
+      <div className="mb-4 flex items-center justify-between">
+        <span className="skeleton size-9" />
+        <span className="skeleton h-3 w-28" />
+        <span className="skeleton size-9" />
+      </div>
+      <div className={cn("grid gap-8", months > 1 && "md:grid-cols-2")}>
+        {Array.from({ length: months }, (_, mi) => (
+          <div key={mi} className={cn(mi > 0 && "hidden md:block")}>
+            <p className="mb-3 flex justify-center font-serif text-xl font-light text-transparent">
+              <span className="skeleton w-36">&nbsp;</span>
+            </p>
+            <div className="grid grid-cols-7 text-center">
+              {WEEKDAYS.map((d) => (
+                <span key={d} className="pb-2 text-[0.6rem] uppercase tracking-[0.18em] text-ash/40">
+                  {d}
+                </span>
+              ))}
+              {Array.from({ length: 35 }, (_, i) => (
+                <DaySkeleton key={i} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      {legend && (
+        <div className={cn("mt-5 flex gap-5 text-transparent", legendText)}>
+          <span className="skeleton w-20">&nbsp;</span>
+          <span className="skeleton w-20">&nbsp;</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DaySkeleton() {
+  return (
+    <span aria-hidden className="grid aspect-square place-items-center p-[22%]">
+      <span className="skeleton size-full" />
+    </span>
+  );
+}
+
 /**
  * Two-tap range picker. With a `slug`, booked nights are struck through and
  * check-out is capped at the next booked night, so an unavailable range can
@@ -61,9 +112,9 @@ export function RangeCalendar({
     return blocked && dayNumber(blocked) < dayNumber(maxByLength) ? blocked : maxByLength;
   }, [value.checkIn, value.checkOut, slug, nextBookedNight]);
 
-  if (!today || (slug && !ready)) {
-    return <div className={cn("h-[340px] animate-pulse bg-alabaster/[0.03]", className)} aria-hidden />;
-  }
+  if (!today) return <CalendarSkeleton months={months} legend={Boolean(slug)} className={className} />;
+  // Dates are known but booked nights aren't yet: draw the real grid with placeholder days, which then fade in.
+  const loading = Boolean(slug && !ready);
 
   const base = monthStart(today);
   const firstMonth = shiftMonth(base, offset);
@@ -102,7 +153,7 @@ export function RangeCalendar({
   }
 
   return (
-    <div className={cn("select-none", className)}>
+    <div className={cn("select-none", className)} aria-busy={loading || undefined}>
       <div className="mb-4 flex items-center justify-between">
         <button
           type="button"
@@ -114,7 +165,7 @@ export function RangeCalendar({
           <ChevronLeft className="size-4" strokeWidth={1.25} />
         </button>
         <p className="label" aria-live="polite">
-          {selectingCheckOut ? "Select check-out" : "Select check-in"}
+          {loading ? "Checking availability…" : selectingCheckOut ? "Select check-out" : "Select check-in"}
         </p>
         <button
           type="button"
@@ -155,6 +206,7 @@ export function RangeCalendar({
                 ))}
                 {Array.from({ length: count - skip }, (_, di) => {
                   const iso = addDays(first, di + skip);
+                  if (loading) return <DaySkeleton key={iso} />;
                   const s = state(iso);
                   return (
                     <button
@@ -167,7 +219,7 @@ export function RangeCalendar({
                       aria-pressed={s.isStart || s.isEnd}
                       aria-label={`${iso}${s.booked ? ", booked" : ""}`}
                       className={cn(
-                        "relative aspect-square text-[0.8rem] transition-colors duration-200",
+                        "handoff relative aspect-square text-[0.8rem] transition-colors duration-200",
                         s.inRange && "bg-champagne/12 text-alabaster",
                         (s.isStart || s.isEnd) && "bg-champagne font-medium text-obsidian",
                         !s.disabled && !s.isStart && !s.isEnd && "hover:bg-alabaster/8 hover:text-champagne",
@@ -187,7 +239,7 @@ export function RangeCalendar({
       </div>
 
       {slug && (
-        <div className="mt-5 flex flex-wrap items-center gap-5 text-[0.65rem] uppercase tracking-[0.16em] text-ash">
+        <div className={cn("mt-5 flex flex-wrap items-center gap-5 text-ash", legendText)}>
           <span className="flex items-center gap-2">
             <span className="size-2.5 bg-champagne" /> Your stay
           </span>

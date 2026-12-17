@@ -1,11 +1,12 @@
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
+import { BookingSearch, ViewTabs } from "@/components/admin/BookingFilters";
 import { Empty, PageHeader, StatusBadge, stayLabel, studioLabel, studioSub } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { todayInIndia } from "@/lib/booking-server";
 import { nightsBetween } from "@/lib/dates";
 import { getStore, type BookingFilter } from "@/lib/store";
-import { cn, formatINR } from "@/lib/utils";
+import { formatINR } from "@/lib/utils";
 
 export const instant = false;
 
@@ -27,39 +28,15 @@ export default async function AdminBookings({ searchParams }: PageProps<"/admin/
   return (
     <>
       <PageHeader eyebrow="Reservations" title="Bookings">
-        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-        <Link href="/admin/bookings/new" className="inline-flex h-11 items-center gap-2 bg-champagne px-5 text-[0.68rem] font-medium uppercase tracking-[0.2em] text-obsidian transition-colors hover:bg-champagne-soft">
-          <Plus className="size-4" strokeWidth={1.5} /> Add a booking
-        </Link>
-        <form className="relative w-full sm:w-80" role="search">
-          <input type="hidden" name="view" value={view} />
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash" strokeWidth={1.5} />
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="Reference, name, email or phone"
-            aria-label="Search bookings"
-            className="w-full border border-alabaster/15 bg-transparent py-2.5 pl-10 pr-3 text-sm outline-none transition-colors placeholder:text-ash focus:border-champagne"
-          />
-        </form>
+        <div className="flex w-full flex-wrap-reverse items-center justify-end gap-3 sm:w-auto sm:flex-nowrap">
+          <BookingSearch view={view} initial={q} />
+          <Link href="/admin/bookings/new" className="inline-flex h-11 shrink-0 items-center gap-2 bg-champagne px-5 text-[0.68rem] font-medium uppercase tracking-[0.2em] text-obsidian transition-colors hover:bg-champagne-soft">
+            <Plus className="size-4" strokeWidth={1.5} /> Add a booking
+          </Link>
         </div>
       </PageHeader>
 
-      <nav aria-label="Booking views" className="no-scrollbar mb-6 flex gap-1 overflow-x-auto border-b border-alabaster/10">
-        {VIEWS.map((v) => (
-          <Link
-            key={v.id}
-            href={`/admin/bookings?view=${v.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-            aria-current={v.id === view ? "page" : undefined}
-            className={cn(
-              "-mb-px shrink-0 border-b px-4 py-3 text-[0.68rem] uppercase tracking-[0.2em] transition-colors",
-              v.id === view ? "border-champagne text-alabaster" : "border-transparent text-ash hover:text-alabaster"
-            )}
-          >
-            {v.label}
-          </Link>
-        ))}
-      </nav>
+      <ViewTabs views={VIEWS} current={view} q={q} />
 
       {rows.length === 0 ? (
         <Empty>{q ? `No bookings match “${q}”.` : "No bookings here yet."}</Empty>

@@ -17,7 +17,14 @@ export const metadata: Metadata = { title: "Review your stay", robots: { index: 
 
 export default function ReviewPage({ params }: PageProps<"/review/[token]">) {
   return (
-    <Suspense fallback={<div className="container-luxe animate-pulse pb-24 pt-44"><div className="h-14 w-2/3 bg-alabaster/5" /></div>}>
+    <Suspense
+      fallback={
+        <div className="container-luxe pb-24 pt-44" aria-busy="true" aria-label="Loading">
+          <div className="skeleton h-14 w-2/3" />
+          <div className="skeleton mt-6 h-5 w-1/2" />
+        </div>
+      }
+    >
       <ReviewContent params={params} />
     </Suspense>
   );

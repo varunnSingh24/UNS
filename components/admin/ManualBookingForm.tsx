@@ -2,7 +2,9 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { useAvailability } from "@/components/layout/AvailabilityContext";
-import { Button } from "@/components/ui/button";
+import { PillGroup } from "@/components/ui/pill-group";
+import { ProgressButton } from "@/components/ui/progress-button";
+import { Switch } from "@/components/ui/switch";
 import { createManualBooking } from "@/lib/admin/actions";
 import { dayNumber, isValidISODate, nightsBetween } from "@/lib/dates";
 import { PAY_AT_CHECK_IN, PAYMENT_METHODS } from "@/lib/notify/payment";
@@ -21,7 +23,7 @@ export function ManualBookingForm({ pricing, today }: { pricing: Pricing; today:
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [amount, setAmount] = useState("");
-  const [method, setMethod] = useState<string>("UPI");
+  const [method, setMethod] = useState<(typeof PAYMENT_METHODS)[number]>("UPI");
 
   const studio = slug ? getStudio(slug) : undefined;
   const datesOk = isValidISODate(checkIn) && isValidISODate(checkOut) && dayNumber(checkOut) > dayNumber(checkIn);
@@ -95,13 +97,16 @@ export function ManualBookingForm({ pricing, today }: { pricing: Pricing; today:
 
       <fieldset className="grid gap-5 border border-alabaster/10 bg-obsidian-2 p-6 md:grid-cols-2 xl:grid-cols-3">
         <legend className="label px-1">Payment</legend>
-        <div>
-          <label htmlFor="mb-method" className="label">How they paid</label>
-          <select id="mb-method" name="paymentMethod" value={method} onChange={(e) => setMethod(e.target.value)} className={field}>
-            {PAYMENT_METHODS.map((m) => (
-              <option key={m} value={m}>{m}</option>
-            ))}
-          </select>
+        <div className="md:col-span-2 xl:col-span-3">
+          <p className="label">How they paid</p>
+          <PillGroup
+            name="paymentMethod"
+            label="How they paid"
+            value={method}
+            onChange={setMethod}
+            options={PAYMENT_METHODS.map((m) => ({ value: m, label: m }))}
+            className="mt-2"
+          />
         </div>
         <div>
           <label htmlFor="mb-amount" className="label">{method === PAY_AT_CHECK_IN ? "Amount due (₹, incl. GST)" : "Amount received (₹, incl. GST)"}</label>
@@ -121,15 +126,14 @@ export function ManualBookingForm({ pricing, today }: { pricing: Pricing; today:
         </div>
       </fieldset>
 
-      <label className="flex max-w-2xl cursor-pointer items-start gap-3 text-sm text-stone">
-        <input name="sendConfirmation" type="checkbox" defaultChecked className="mt-0.5 size-4 shrink-0 accent-[#C8A97E]" />
-        <span>Send the guest their confirmation on WhatsApp, and by email if you added one. It&rsquo;s the same message website guests get, with the booking reference and directions.</span>
-      </label>
+      <Switch name="sendConfirmation" defaultChecked className="max-w-2xl">
+        Send the guest their confirmation on WhatsApp, and by email if you added one. It&rsquo;s the same message website guests get, with the booking reference and directions.
+      </Switch>
 
       <div className="flex flex-wrap items-center gap-5">
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Adding…" : "Add booking"}
-        </Button>
+        <ProgressButton type="submit" size="lg" pending={pending} pendingLabel="Adding…" expected={3}>
+          Add booking
+        </ProgressButton>
         {state?.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       </div>
     </form>

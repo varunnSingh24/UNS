@@ -1,8 +1,10 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 import { FadeUp } from "@/components/motion/Reveal";
+import { useStripTilt } from "@/components/motion/VelocityTilt";
 import { BlurImage } from "@/components/ui/blur-image";
 import { photoAspect } from "@/lib/photos";
 import type { Location } from "@/lib/studios";
@@ -12,6 +14,9 @@ import { Lightbox } from "./Lightbox";
 export function LocationGallery({ location }: { location: Location }) {
   const track = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState<number | null>(null);
+  // The photos turn a little, like pages, while the strip is swiped, and settle flat when it stops.
+  const reduce = useReducedMotion();
+  const rotateY = useStripTilt(track);
   const slide = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.7, behavior: "smooth" });
 
   return (
@@ -38,7 +43,7 @@ export function LocationGallery({ location }: { location: Location }) {
           className="no-scrollbar flex snap-x gap-4 overflow-x-auto scroll-px-[clamp(1.25rem,4vw,4rem)] px-[clamp(1.25rem,4vw,4rem)] md:gap-5"
         >
           {location.gallery.map((img, i) => (
-            <li key={img.src} className="shrink-0 snap-start">
+            <motion.li key={img.src} className="shrink-0 snap-start" style={reduce ? undefined : { rotateY, transformPerspective: 1000 }}>
               <button type="button" onClick={() => setOpen(i)} data-cursor="Expand" aria-label={`Open full-screen: ${img.caption}`} className="group block text-left">
                 <span
                   className="relative block h-[240px] max-w-[84vw] overflow-hidden bg-obsidian-2 md:h-[360px]"
@@ -54,7 +59,7 @@ export function LocationGallery({ location }: { location: Location }) {
                 </span>
                 <span className="mt-3 block font-serif text-lg italic text-stone">{img.caption}</span>
               </button>
-            </li>
+            </motion.li>
           ))}
         </ul>
       </FadeUp>

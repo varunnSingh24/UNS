@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Nav } from "@/components/layout/Nav";
+import { Magnetic } from "@/components/motion/Magnetic";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Page not found" };
@@ -17,9 +18,11 @@ export default function NotFound() {
         <br />
         <span className="serif-italic text-champagne">Nine others do.</span>
       </h1>
-      <Button asChild size="lg" className="mt-10 w-fit">
-        <Link href="/#collection">View the residences</Link>
-      </Button>
+      <Magnetic className="mt-10 w-fit">
+        <Button asChild size="lg">
+          <Link href="/#collection">View the residences</Link>
+        </Button>
+      </Magnetic>
     </section>
     </main>
     </>

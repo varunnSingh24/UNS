@@ -58,13 +58,18 @@ async function StudioContent({ params }: { params: PageProps<"/studios/[slug]">[
   );
 }
 
+/** The header's own layout (back link, photo, title), so the residence lands on the same shapes. */
 function StudioSkeleton() {
   return (
-    <div className="relative h-[92svh] min-h-[620px] animate-pulse bg-obsidian-2" aria-busy="true" aria-label="Loading residence">
-      <div className="container-luxe flex h-full flex-col justify-end gap-5 pb-14">
-        <div className="h-4 w-40 bg-alabaster/5" />
-        <div className="h-20 w-2/3 bg-alabaster/5" />
-        <div className="h-6 w-1/2 bg-alabaster/5" />
+    <div className="container-luxe flex flex-col gap-8 pb-14 pt-28 lg:min-h-[92svh] lg:gap-6" aria-busy="true" aria-label="Loading residence">
+      <span className="skeleton h-4 w-36" />
+      <div className="grid flex-1 items-center gap-9 lg:grid-cols-[4fr_8fr] lg:gap-12">
+        <span className="skeleton block aspect-[3/2] max-lg:-mx-[clamp(1.25rem,4vw,4rem)] lg:order-2" />
+        <div className="space-y-5 lg:order-1">
+          <span className="skeleton block h-7 w-48" />
+          <span className="skeleton block h-[clamp(2.9rem,5.4vw,5.5rem)] w-4/5" />
+          <span className="skeleton block h-6 w-3/5" />
+        </div>
       </div>
     </div>
   );

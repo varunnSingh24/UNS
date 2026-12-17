@@ -148,9 +148,36 @@ html.lenis body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+/* Dialogs grow out of the control that opened them (the origin is set from script) and shrink back into it.
+   `scale` is its own property, so it never fights the `translate` that centres the box. */
 @keyframes dialogIn {
-  from { opacity: 0; transform: translate(-50%, -46%) scale(0.98); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  from { opacity: 0; scale: 0.88; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes dialogOut {
+  to { opacity: 0; scale: 0.94; }
+}
+
+/* Loading placeholders: a slow light sweep, then the real content fades in over the same shapes. */
+.skeleton {
+  background-color: color-mix(in oklab, var(--color-alabaster) 4%, transparent);
+  background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--color-alabaster) 5%, transparent) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from { background-position: 130% 0; }
+  to { background-position: -30% 0; }
+}
+.handoff {
+  animation: handoffIn 0.5s var(--ease-luxe) backwards;
+}
+@keyframes handoffIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Opening sequence is hidden before paint when it shouldn't play. */

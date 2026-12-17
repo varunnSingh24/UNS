@@ -1,5 +1,5 @@
-import { Trash2 } from "lucide-react";
 import { RatesForm, SpecialRateForm } from "@/components/admin/Prices";
+import { HoldButton } from "@/components/ui/hold-button";
 import { Empty, PageHeader, stayLabel, studioLabel } from "@/components/admin/ui";
 import { removeSpecialRate } from "@/lib/admin/actions";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -61,9 +61,9 @@ export default async function AdminPrices() {
                 </div>
                 <form action={removeSpecialRate}>
                   <input type="hidden" name="id" value={s.id} />
-                  <button type="submit" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-ash transition-colors hover:text-danger">
-                    <Trash2 className="size-3.5" strokeWidth={1.5} /> Remove
-                  </button>
+                  <HoldButton size="sm" ms={800} holdingLabel="Keep holding…" pendingLabel="Removing…">
+                    Hold to remove
+                  </HoldButton>
                 </form>
               </li>
             ))}

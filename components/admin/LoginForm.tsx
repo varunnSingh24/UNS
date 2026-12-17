@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "@/components/ui/button";
+import { ProgressButton } from "@/components/ui/progress-button";
 import { login } from "@/lib/admin/actions";
 
 export function LoginForm() {
@@ -23,9 +23,9 @@ export function LoginForm() {
         />
         {state?.error && <p id="login-error" role="alert" className="mt-2 text-xs text-danger">{state.error}</p>}
       </div>
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Signing in…" : "Sign in"}
-      </Button>
+      <ProgressButton type="submit" size="lg" className="w-full" pending={pending} pendingLabel="Signing in…" expected={1.2}>
+        Sign in
+      </ProgressButton>
     </form>
   );
 }

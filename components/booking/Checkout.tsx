@@ -13,6 +13,7 @@ import { useLenis } from "@/components/layout/SmoothScroll";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { BlurImage } from "@/components/ui/blur-image";
 import { Button } from "@/components/ui/button";
+import { ProgressButton } from "@/components/ui/progress-button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { guestDetailsSchema, type ConfirmResponse, type GuestDetailsInput } from "@/lib/booking-schema";
 import { formatLong, formatShort, isValidISODate } from "@/lib/dates";
@@ -495,9 +496,9 @@ export function Checkout({ studio }: { studio: Studio }) {
 
                   <ActionBar back={{ label: "Details", onClick: () => setStep(1), disabled: busy }}>
                     <Magnetic strength={0.15} className="flex-1 sm:flex-none">
-                      <Button size="lg" onClick={pay} disabled={busy} className="w-full px-5 sm:min-w-64 sm:px-9">
-                        <Lock strokeWidth={1.5} /> {busy ? "Opening secure checkout…" : `Pay ${formatINR(quote.total)} securely`}
-                      </Button>
+                      <ProgressButton size="lg" onClick={pay} pending={busy} pendingLabel="Opening secure checkout…" expected={2.2} className="w-full px-5 sm:min-w-64 sm:px-9">
+                        <Lock strokeWidth={1.5} /> Pay {formatINR(quote.total)} securely
+                      </ProgressButton>
                     </Magnetic>
                   </ActionBar>
                 </motion.section>
@@ -571,9 +572,9 @@ export function Checkout({ studio }: { studio: Studio }) {
             <span className="font-serif text-3xl font-light text-champagne">{mockOrder && formatINR(mockOrder.amount / 100)}</span>
           </div>
           <p className="mt-3 font-mono text-[0.65rem] text-ash">{mockOrder?.orderId}</p>
-          <Button size="lg" className="mt-6 w-full" onClick={completeMock} disabled={busy}>
-            {busy ? "Confirming your stay…" : "Complete test payment"}
-          </Button>
+          <ProgressButton size="lg" className="mt-6 w-full" onClick={completeMock} pending={busy} pendingLabel="Confirming your stay…" expected={1.6}>
+            Complete test payment
+          </ProgressButton>
         </DialogContent>
       </Dialog>
     </div>

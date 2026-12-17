@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { ProgressButton } from "@/components/ui/progress-button";
 import { addBlock } from "@/lib/admin/actions";
 import { LOCATIONS, STUDIOS } from "@/lib/studios";
 
@@ -38,9 +38,9 @@ export function BlockForm({ today }: { today: string }) {
         <label htmlFor="reason" className="label">Reason</label>
         <input id="reason" name="reason" maxLength={120} placeholder="Maintenance, family visit…" className={field} />
       </div>
-      <Button type="submit" size="md" disabled={pending}>
-        {pending ? "Blocking…" : "Block dates"}
-      </Button>
+      <ProgressButton type="submit" size="md" pending={pending} pendingLabel="Blocking…" succeeded={state?.ok ? state : null} successLabel="Blocked">
+        Block dates
+      </ProgressButton>
       {(state?.error || state?.message) && (
         <p role={state.error ? "alert" : "status"} className={`text-sm md:col-span-2 xl:col-span-5 ${state.error ? "text-danger" : "text-success"}`}>
           {state.error ?? state.message}
